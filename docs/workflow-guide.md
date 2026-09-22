@@ -31,6 +31,16 @@ The MIDI player highlights timed kana lyrics, shows instrumental sections and ma
 VOCALOID6 6.2+ supports MIDI lyric import; editor singing is untested here. See README for conversion and adjustment. / VOCALOID6 6.2以降はMIDI歌詞読込対応。本体歌唱は未検証。変換・調整手順はREADMEへ。
 Saved under `ComfyUI/output/audio/YuE2/`: title, version and date/time in audio/MIDI download names, plus score and JSON records. / 左記に保存し、音声・MIDIの取得名に曲名・バージョン・年月日時分秒を付加。楽譜・JSONも保存。
 
+## MV assets / MV素材
+⑥ exports a reusable MV bundle under `ComfyUI/output/mv-assets/`. / ⑥は再利用可能なMV素材一式を左記へ書き出します。
+The bundle contains final `master.flac`, display lyrics, singing/readings lyrics and `mv_manifest.json`. / 最終音源、表示歌詞、歌唱用読み、機械可読manifestを同梱します。
+Lyric timing is intentionally `not_aligned`; align it to `master.flac` before subtitles or lip-sync. / 歌詞時刻は推測せず未整列です。字幕・リップシンク前に最終音源へ時間合わせしてください。
+The exporter accepts standard ComfyUI AUDIO plus optional JSON, so other singing systems can connect to it. / 標準AUDIOと任意JSONを受けるため、他の歌声システムにも接続できます。
+
+Continue with the [MiniMax H3 MV workflow](https://github.com/FURUYAN1234/comfyui-h3-workflows/releases/tag/v1.2.0): pass the relative bundle folder and a character sheet, then choose a fixed test duration or full-song variable duration. / 次は [MiniMax H3 MVワークフロー](https://github.com/FURUYAN1234/comfyui-h3-workflows/releases/tag/v1.2.0)へ進み、相対バンドル名とキャラクターシートを渡して、短い検証尺または曲末までの可変尺を選びます。
+
+![YuE2 to MV workflow bridge / YuE2からMVへの連携](assets/workflow-bridge-yue2-to-mv-v1.2.0.png)
+
 ## Requirements and validation / 必須環境・検証
 Models: YuE2-3B + YuE2-Vae, about 7.8GB, under `models/yue2`; runtime is separate from ComfyUI Python. / 必須モデルは左記2種・約7.8GB。専用環境はComfyUIのPythonと分離。
 Text full-song test: 194.9s audio, 283.5s including LLM loading; no truncation or duration cut. Listen to each result. / 文章の1曲検証：194.9秒の曲・LLM読込込み283.5秒。打切り・秒数カットなし。結果は試聴してください。

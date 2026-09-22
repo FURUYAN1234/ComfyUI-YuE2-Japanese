@@ -144,6 +144,10 @@ class RuntimeContract(unittest.TestCase):
         self.assertEqual(nodes[3]['properties']['models'],json.loads((ROOT/'models.json').read_text()))
         self.assertIsInstance(nodes[3]['widgets_values'][0],int)
         self.assertEqual(nodes[3]['widgets_values'][2:4],['YuE2-3B/model.safetensors','YuE2-Vae/model.safetensors'])
-        self.assertEqual(sum(n['type']=='MarkdownNote' for n in w['nodes']),1)
+        notes=[n for n in w['nodes'] if n['type']=='MarkdownNote']
+        self.assertEqual(len(notes),2)
+        note_text='\n'.join(n['widgets_values'][0] for n in notes)
+        self.assertIn('MV',note_text)
+        self.assertIn('comfyui-h3-workflows',note_text)
         self.assertLess(nodes[1]['pos'][0]+nodes[1]['size'][0],nodes[2]['pos'][0])
 if __name__=='__main__':unittest.main()

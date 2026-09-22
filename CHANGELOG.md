@@ -1,3 +1,11 @@
+# v1.6.0 / MV asset bridge / MV素材連携
+
+- Add `MVAssetBundleExport`, a reusable node that accepts standard ComfyUI `AUDIO` plus optional metadata and writes a portable MV bundle after a successful song. / 標準ComfyUI `AUDIO` と任意メタデータを受け、曲成功後に可搬MV素材を書き出す汎用ノードを追加。
+- Keep the normal song folder unchanged and create a separate `output/mv-assets/TITLE_TIMESTAMP_ID/` simultaneously. / 通常の曲フォルダーを変えず、別のMV素材フォルダーを同時作成。
+- Export final FLAC, exact display/singing lyrics, machine-readable lyrics, source hashes, and `timing_status: not_aligned`; do not invent subtitle timestamps. / 最終FLAC、正確な表示／歌唱用歌詞、機械可読歌詞、元ファイルハッシュ、未整列時刻を出力し、字幕時刻を捏造しない。
+- Add an inline workflow note and reciprocal links to the MiniMax H3 MV workflow, Release, and note guide. / ワークフロー内説明とMiniMax H3 MVの相互リンクを追加。
+- Validate normal bundles, empty lyrics, invalid metadata, NaN audio, clipping, and overwrite refusal. / 正常系、空歌詞、不正メタデータ、NaN音声、クリッピング、上書き拒否を検査。
+
 # v1.5.4
 
 Continue image-based song creation when an image label or licence fragment with Latin characters or digits remains in a lyric after the LLM rewrite; replace only the affected line with singable Japanese. / 画像のラベル・ライセンス断片など英数字を含む文字列がLLM修正後も歌詞に残る場合、その行だけ歌える日本語へ置き換えて画像からの作曲を継続。

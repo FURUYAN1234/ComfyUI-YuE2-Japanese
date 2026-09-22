@@ -246,7 +246,7 @@ class YuE2LocalSong:
         if sr!=48000 or len(wave)<sr or not np.isfinite(wave).all() or np.max(np.abs(wave))<1e-5:raise RuntimeError('生成音声の形式または波形が不正です。')
         (output/'song_plan.json').write_text(song_plan)
         bar.update_absolute(5,5)
-        details={'workflow_version':Path(__file__).with_name('VERSION').read_text().strip(),'created_at':job[:14],'title':plan['title'],'folder':str(output),'audio_seconds':result['audio_seconds'],'lyrics':data.get('display_lyrics',plan['lyrics']),'style':plan['style'],'target_seconds':data.get('report',{}).get('duration',{}).get('target_seconds'),'duration_mode':data.get('report',{}).get('duration',{}).get('mode','歌詞量で指定（従来）'),'song_generation_seconds':round(time.monotonic()-start,2),'duration_note':'目標秒数は目安です。実際の秒数はaudio_secondsを確認してください。','note':'日本語歌唱の品質は試聴して確認してください。モデルはCC BY-NC 4.0。'}
+        details={'workflow_version':Path(__file__).with_name('VERSION').read_text().strip(),'created_at':job[:14],'title':plan['title'],'folder':str(output),'audio_seconds':result['audio_seconds'],'lyrics':data.get('display_lyrics',plan['lyrics']),'singing_lyrics':plan['lyrics'],'language':'ja-JP','source_system':'YuE2','style':plan['style'],'target_seconds':data.get('report',{}).get('duration',{}).get('target_seconds'),'duration_mode':data.get('report',{}).get('duration',{}).get('mode','歌詞量で指定（従来）'),'song_generation_seconds':round(time.monotonic()-start,2),'duration_note':'目標秒数は目安です。実際の秒数はaudio_secondsを確認してください。','note':'日本語歌唱の品質は試聴して確認してください。モデルはCC BY-NC 4.0。'}
         if data.get('report',{}).get('image_reading'):details['image_reading']=data['report']['image_reading']
         if chosen:
             details.update(creation_mode=chosen['mode'],settings=chosen,duration_mode=chosen['timing'],target_seconds=None if chosen['timing'] in ['可変尺（自然な長さ）','1曲（イントロ〜エンディング）'] else chosen['seconds'],postprocess=finish)
@@ -296,8 +296,47 @@ class YuE2MidiOutput:
         filename=named_asset(data,folder,'score.mid');preview=named_asset(data,folder,'midi_preview.wav','MIDI試聴')
         return {'ui':{'yue2_media':[{'kind':'midi','lyrics':data['lyrics'],'lyric_alignment':report['lyric_alignment'],'lyric_timeline':report['lyric_timeline'],'title':data['title'],'seconds':report['seconds'],'notes':report['notes'],'subfolder':subfolder,'play':preview,'download':filename}]},'result':()}
 
+class MVAssetBundleExport:
+    """Generic AUDIO-to-MV bundle exporter; no YuE2 data type is required."""
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {'required':{
+            'audio':('AUDIO',),
+            'title':('STRING',{'default':'','tooltip':'空欄ならメタデータJSONのtitleを使用します。'}),
+            'display_lyrics':('STRING',{'multiline':True,'default':'','tooltip':'字幕へ表示する歌詞。空欄ならmetadataのlyricsを使用します。'}),
+            'singing_lyrics':('STRING',{'multiline':True,'default':'','tooltip':'実際に歌唱生成へ渡した読み。空欄なら表示歌詞を使用します。'}),
+            'language':('STRING',{'default':'ja-JP'}),
+            'source_system':('STRING',{'default':'generic'}),
+            'style':('STRING',{'multiline':True,'default':''}),
+        },'optional':{
+            'metadata_json':('STRING',{'forceInput':True,'tooltip':'任意。title/lyrics/singing_lyrics/style等を持つJSONオブジェクト。'}),
+        }}
+    RETURN_TYPES=('MV_ASSET_BUNDLE','STRING')
+    RETURN_NAMES=('MV asset bundle / MV素材','Manifest path / マニフェストの場所')
+    FUNCTION='export';CATEGORY='audio/MV Assets';OUTPUT_NODE=True
+    @classmethod
+    def IS_CHANGED(cls,**kwargs):return float('nan')
+    def export(self,audio,title='',display_lyrics='',singing_lyrics='',language='ja-JP',source_system='generic',style='',metadata_json=None):
+        from .mv_export import export_mv_bundle
+        if not isinstance(audio,dict) or 'waveform' not in audio or 'sample_rate' not in audio:
+            raise ValueError('Audio / 音声入力が不正です。')
+        wave=audio['waveform']
+        if hasattr(wave,'detach'):wave=wave.detach().to(device='cpu',dtype=torch.float32).numpy()
+        else:wave=np.asarray(wave,dtype=np.float32)
+        if wave.ndim==3:
+            if wave.shape[0]!=1:raise ValueError('MV素材は一度に1曲だけ書き出せます。')
+            wave=wave[0]
+        if wave.ndim==2:wave=wave.T
+        result=export_mv_bundle(wave,audio['sample_rate'],folder_paths.get_output_directory(),title=title,display_lyrics=display_lyrics,singing_lyrics=singing_lyrics,language=language,source_system=source_system,style=style,metadata=metadata_json)
+        report=(f"MV素材を書き出しました / MV assets exported\n{result['folder']}\n"
+                f"Duration / 尺: {result['duration_seconds']:.3f}s\n"
+                f"Lyric timing / 歌詞時刻: {result['lyrics_timing_status']}")
+        return {'ui':{'text':[report]},'result':(result,result['manifest_path'])}
+
 NODE_CLASS_MAPPINGS={'YuE2Pronunciation':YuE2Pronunciation,'YuE2VisualTheme':YuE2VisualTheme,'YuE2AudioOutput':YuE2AudioOutput,'YuE2MidiOutput':YuE2MidiOutput,'YuE2LyricPlanner':YuE2LyricPlanner,'YuE2InputSwitches':YuE2InputSwitches,'YuE2PresetOptions':YuE2PresetOptions,'YuE2SongSwitches':YuE2SongSwitches,'YuE2SongOptions':YuE2SongOptions,'YuE2ManualLyrics':YuE2ManualLyrics,'YuE2JapanesePlanner':YuE2JapanesePlanner,'YuE2LocalSong':YuE2LocalSong}
 NODE_DISPLAY_NAME_MAPPINGS={'YuE2Pronunciation':'Lyric readings & memory / 歌詞の読み修正・記憶','YuE2VisualTheme':'Visual theme / 画像・漫画から全部おまかせ','YuE2AudioOutput':'Audio playback & download / 音声の再生・保存','YuE2MidiOutput':'Lyrics MIDI / 歌詞付きMIDIの試聴・保存','YuE2LyricPlanner':'Japanese lyrics / 日本語の作詞・歌詞行数','YuE2InputSwitches':'Input switches / 入力切り替え','YuE2PresetOptions':'Music presets / 音楽プリセット','YuE2SongSwitches':'Preset / Manual switches / プリセット・手動切替','YuE2SongOptions':'Song presets / 曲のプリセット','YuE2ManualLyrics':'Manual lyrics / 手動歌詞・曲調','YuE2JapanesePlanner':'YuE2 日本語おまかせ作詞 / LM Studio GPU','YuE2LocalSong':'YuE2 曲生成 / Isolated GPU'}
+NODE_CLASS_MAPPINGS['MVAssetBundleExport']=MVAssetBundleExport
+NODE_DISPLAY_NAME_MAPPINGS['MVAssetBundleExport']='MV asset bundle / MV素材を書き出す'
 
 # Fixed official manifest only: the browser cannot choose URLs or destination paths.
 import asyncio, sys

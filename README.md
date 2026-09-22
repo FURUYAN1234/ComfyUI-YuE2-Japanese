@@ -1,8 +1,8 @@
 # Japanese Song Creation / 日本語おまかせ作曲 — LM Studio × YuE2 / ComfyUI
 
-[Download this release / この版をダウンロード](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.5.4)
+[Download this release / この版をダウンロード](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.0)
 
-[Installer ZIP / 導入用ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.5.4/YuE2_Japanese_LMStudio_v1.5.4.zip) · [Workflow JSON / ワークフローJSON](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.5.4/YuE2_Japanese_LMStudio_GPU.json)
+[Installer ZIP / 導入用ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.0/YuE2_Japanese_LMStudio_v1.6.0.zip) · [Workflow JSON / ワークフローJSON](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.0/YuE2_Japanese_LMStudio_GPU.json)
 
 Install the complete ZIP first; the JSON is also provided separately for importing after setup. / 初回はZIP一式を導入し、環境構築後の読込用にJSONも単独配布しています。
 
@@ -11,6 +11,10 @@ Install the complete ZIP first; the JSON is also provided separately for importi
 Enter a casual Japanese request; LM Studio writes Japanese lyrics and musical style, then YuE2 generates vocals and accompaniment. / 日本語で気軽に希望を入力すると、LM Studioが日本語の歌詞と曲調を作り、YuE2が歌と伴奏を生成します。
 
 This local setup combines LM Studio on Windows with ComfyUI and an isolated YuE2 environment in WSL. / WindowsのLM Studioと、WSL内のComfyUI・独立したYuE2環境を組み合わせるローカル構成です。
+
+![YuE2 to MiniMax H3 MV bridge / YuE2からMiniMax H3 MVへの連携](docs/assets/workflow-bridge-yue2-to-mv-v1.2.0.png)
+
+v1.6.0 also writes a separate, portable MV asset bundle at the same time as the finished song. Pass that folder and a character image to the [MiniMax H3 MV workflow](https://github.com/FURUYAN1234/comfyui-h3-workflows) for fixed test clips or full-song variable-length video, subtitles, source-audio lip-sync direction, titles, end links, and fades. / v1.6.0では曲完成と同時に、別フォルダーへ可搬MV素材も書き出します。そのフォルダーとキャラクター画像を [MiniMax H3 MVワークフロー](https://github.com/FURUYAN1234/comfyui-h3-workflows) に渡すと、短い検証尺または1曲可変尺、字幕、元曲リップシンク指示、タイトル、終了リンク、フェード付きMVへ進めます。
 
 **This package targets YuE2-3B; legacy YuE v1 models and installation instructions are different. / 対象はYuE2-3Bで、旧YuE v1向けのモデル・導入手順とは異なります。**
 
@@ -21,6 +25,16 @@ YuE2 models use CC BY-NC 4.0 for noncommercial use; check the [official reposito
 [Earlier full-layout image / 従来の全体配置画像](docs/assets/workflow-v1.4.0.png)
 
 This image is captured from the final workflow in ComfyUI, with no personal paths or private input included. / この画像は完成したワークフローをComfyUIで撮影したもので、個人のパスや私的な入力は含めていません。
+
+## v1.6.0 / Portable MV asset export / 可搬MV素材の同時書き出し
+
+![Actual v1.6.0 workflow / v1.6.0実ワークフロー](docs/assets/workflow-yue2-v1.6.0.png)
+
+Node ⑥ runs after a successful song and creates `ComfyUI/output/mv-assets/TITLE_TIMESTAMP_ID/` separately from the normal song folder. It contains `master.flac`, exact display lyrics, singing/readings lyrics, `lyrics.json`, `mv_manifest.json`, and a short README. / ⑥は曲生成成功後に動き、通常の曲フォルダーとは別に `ComfyUI/output/mv-assets/曲名_日時_ID/` を作ります。`master.flac`、正確な表示歌詞、歌唱用読み、`lyrics.json`、`mv_manifest.json`、短い説明を収録します。
+
+The manifest records source hashes and uses `timing_status: not_aligned`; it does not invent lyric timestamps. The downstream MV workflow aligns exact lyrics against the final master audio before subtitles and lip-sync validation. The exporter accepts standard ComfyUI `AUDIO` and optional JSON metadata, so the same handoff can be reused by other singing systems. / manifestは元ファイルのハッシュを持ち、歌詞時刻は `timing_status: not_aligned` として捏造しません。次のMVワークフローが最終音源へ正確な歌詞を合わせてから字幕・リップシンクを扱います。書き出しノードは標準ComfyUI `AUDIO` と任意JSONを受けるため、他の歌声システムにも応用できます。
+
+[MiniMax H3 MV repository / MVリポジトリ](https://github.com/FURUYAN1234/comfyui-h3-workflows) · [MV Release / MV配布ZIP](https://github.com/FURUYAN1234/comfyui-h3-workflows/releases/tag/v1.2.0) · MV note guide / MVのnote解説: `https://note.com/happy_duck780/n/ne8a84cb6db37`
 
 ## v1.5.4 / Image-text lyric recovery / 画像文字混入時の歌詞復旧
 
@@ -56,7 +70,7 @@ Normal text, preset, free-lyrics, line-count and seconds controls become inactiv
 
 Read the image interpretation in Details to check dialogue and the ending; small text or unusual layouts can be misread. / 詳細欄の画像解釈でセリフや結末を確認してください。細かな文字や特殊なレイアウトは読み違える場合があります。
 
-All output titles are AI-generated, including manual-lyrics songs. Downloads use `TITLE_v1.5.4_YYYYMMDDHHMMSS.flac` and `.mid` with the same timestamp. / 手動歌詞を含む全曲の曲名はAIが考え、ダウンロード名は `曲名_v1.5.4_年月日時分秒.flac` と `.mid` で同じ日時を使います。
+All output titles are AI-generated, including manual-lyrics songs. Downloads use `TITLE_v1.6.0_YYYYMMDDHHMMSS.flac` and `.mid` with the same timestamp. / 手動歌詞を含む全曲の曲名はAIが考え、ダウンロード名は `曲名_v1.6.0_年月日時分秒.flac` と `.mid` で同じ日時を使います。
 
 ## LLM startup and progress / LLMの起動・進行表示
 
@@ -184,7 +198,7 @@ Replace `YOUR_WINDOWS_USER` with your Windows username and use the actual downlo
 
 ```bash
 mkdir -p ~/Downloads/yue2-packages
-unzip /mnt/c/Users/YOUR_WINDOWS_USER/Downloads/YuE2_Japanese_LMStudio_v1.5.4.zip -d ~/Downloads/yue2-packages
+unzip /mnt/c/Users/YOUR_WINDOWS_USER/Downloads/YuE2_Japanese_LMStudio_v1.6.0.zip -d ~/Downloads/yue2-packages
 ```
 
 Enter the extracted folder containing `README.md` and `install.py`. / `README.md` と `install.py` が見える展開先フォルダーへ移動してください。
@@ -416,6 +430,10 @@ Finished songs are saved under `ComfyUI/output/audio/YuE2/日時_ID/`, separatel
 
 Main files are `audio.flac`, `song_plan.json`, `score.abc`, `result.json` and `details.json`. / 主なファイルは `audio.flac`、`song_plan.json`、`score.abc`、`result.json`、`details.json` です。
 
+The `MV asset bundle` node also writes `ComfyUI/output/mv-assets/曲名_日時_ID/` with `master.flac`, display lyrics, singing/readings lyrics, `lyrics.json` and `mv_manifest.json`. It accepts standard ComfyUI `AUDIO` plus optional metadata JSON, so it can be connected to other singing systems. / `MV素材を書き出す`ノードは、`ComfyUI/output/mv-assets/曲名_日時_ID/` へ最終音源、表示歌詞、歌唱用読み、`lyrics.json`、`mv_manifest.json`も出力します。標準`AUDIO`と任意のメタデータJSONを受けるため、他の歌声システムにも接続できます。
+
+The exporter does not invent lyric timestamps. `lyrics.json` and the manifest use `timing_status: not_aligned`; align the lyrics against `master.flac` before subtitle or lip-sync validation. / 書き出しノードは歌詞時刻を推測しません。`lyrics.json`とmanifestは`timing_status: not_aligned`を示すため、字幕・リップシンク検査前に`master.flac`へ時間合わせしてください。
+
 Original instructions, lyrics, style and seeds remain available for comparing candidates. / 元の指示・歌詞・曲調・seedなどを残すため、別候補との比較に使えます。
 
 Runtime logs are in the dedicated environment's `jobs/` folder and contain prompts, so do not include personal logs in public distributions. / 実行ログは専用環境の `jobs/` にあり入力文章を含むため、個人のログを公開配布へ混ぜないでください。
@@ -434,7 +452,7 @@ The dated folders hold records for each generated song, not ComfyUI workflow bac
 | `config.json` | Generation and runtime settings / 生成・実行環境の設定 |
 | `plan.json`, `plan_manifest.json` | Intermediate score plan and its file hashes / 中間の楽譜計画と関連ファイルのハッシュ |
 | `result.json` | Completion state, duration, timing and output information / 完了状態・音声の長さ・処理時間・出力情報 |
-| `details.json` | Song title, display lyrics, style and saved-file location for the player / 再生欄で使う曲名・表示歌詞・曲調・保存先 |
+| `details.json` | Song title, display/singing lyrics, language, source system, style and saved-file location / 曲名・表示／歌唱歌詞・言語・生成元・曲調・保存先 |
 | `midi_export.json` | MIDI conversion results and lyric alignment information; present after MIDI export / MIDI変換結果・歌詞割当情報。MIDI出力時に作成 |
 | `日時_ID.state.json` (next to the folder / フォルダーの隣) | Job progress/completion/error record / 処理の進行・完了・エラー記録 |
 
@@ -489,18 +507,18 @@ The [official demo](https://map-yue2.github.io/) also contains Japanese singing 
 
 ## Version control and rebuilding / バージョン管理と再構築
 
-[Source / ソース](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese) · [Release / 配布版](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.5.4)
+[Source / ソース](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese) · [Release / 配布版](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.0)
 
-Version: `v1.5.4`; tag: `v1.5.4`. / 配布版は `v1.5.4`、タグは `v1.5.4` です。
+Version: `v1.6.0`; tag: `v1.6.0`. / 配布版は `v1.6.0`、タグは `v1.6.0` です。
 
-Use the named `YuE2_Japanese_LMStudio_v1.5.4.zip` Release asset, not GitHub's automatic Source code ZIP. / GitHub自動生成のSource code ZIPではなく、Releaseの `YuE2_Japanese_LMStudio_v1.5.3.zip` を使用してください。
+Use the named `YuE2_Japanese_LMStudio_v1.6.0.zip` Release asset, not GitHub's automatic Source code ZIP. / GitHub自動生成のSource code ZIPではなく、Releaseの `YuE2_Japanese_LMStudio_v1.6.0.zip` を使用してください。
 
 `VERSION` contains the distribution identifier, `CHANGELOG.md` records changes, and `.gitattributes` prevents line-ending conversion in Git. / `VERSION` に配布識別子、`CHANGELOG.md` に変更点を記録し、Gitの改行変換は `.gitattributes` で止めています。
 
 Build from the exact tagged source with these commands. / タグ付きソースから次のコマンドで構築できます。
 
 ```bash
-git clone --branch v1.5.4 https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese.git
+git clone --branch v1.6.0 https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese.git
 cd ComfyUI-YuE2-Japanese
 python3 build_package.py --output /YOUR_OUTPUT_FOLDER
 ```

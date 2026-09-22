@@ -130,5 +130,20 @@
     "playback_restore": "Saved player properties restored after save and browser reload",
     "download_issue": "Chrome blocked Windows destination downloads in one environment; WSL destination succeeded; cause unresolved",
     "vocaloid_editor_singing": "not tested"
+  },
+  "v1.6.0": {
+    "scope": "portable MV asset bundle export after successful song generation",
+    "tests": [
+      "normal bundle with final FLAC, exact display/singing lyrics and manifest hashes",
+      "empty lyrics",
+      "invalid metadata JSON",
+      "NaN audio rejection",
+      "clipping handling",
+      "existing-folder overwrite refusal"
+    ],
+    "timing_status": "not_aligned; no invented subtitle timestamps",
+    "output_separation": "normal audio/YuE2 folder retained; separate output/mv-assets folder created",
+    "downstream": "MiniMax H3 MV workflow v1.2.0",
+    "limitations": "no new full YuE2 song generation was required for exporter unit validation; earlier successful song outputs were used as system evidence"
   }
 }

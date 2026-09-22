@@ -1,3 +1,11 @@
+# v1.6.0 Portable MV asset export / 可搬MV素材の同時書き出し
+
+After a successful song, node ⑥ now creates a separate `ComfyUI/output/mv-assets/TITLE_TIMESTAMP_ID/` bundle containing the final FLAC, exact display/singing lyrics, `lyrics.json`, `mv_manifest.json`, and a README. The normal audio/MIDI folder remains unchanged. / 曲生成成功後、⑥が通常の音声・MIDIフォルダーを変えず、別のMV素材バンドルを同時作成します。最終FLAC、正確な表示／歌唱用歌詞、`lyrics.json`、`mv_manifest.json`、READMEを収録します。
+
+The manifest records source hashes and explicitly marks lyrics as not aligned rather than inventing timestamps. The downstream [MiniMax H3 MV workflow](https://github.com/FURUYAN1234/comfyui-h3-workflows/releases/tag/v1.2.0) performs final-audio alignment, subtitles, source-audio lip-sync direction, variable duration, and finishing overlays. / manifestは元ファイルのハッシュを記録し、時刻を捏造せず未整列と明示します。次のMiniMax H3 MVワークフローが最終音源への時刻合わせ、字幕、元曲リップシンク指示、可変尺、仕上げ表示を担当します。
+
+The exporter is reusable with other singing systems because it accepts standard ComfyUI `AUDIO` and optional JSON metadata. Tests cover the normal bundle plus malformed and unsafe inputs. / 標準ComfyUI `AUDIO` と任意JSONを受けるため他の歌声システムでも再利用できます。正常バンドルに加えて不正・危険入力をテストしています。
+
 # v1.5.4 Image-text lyric recovery / 画像文字混入時の歌詞復旧
 
 Image labels and licence text can contain Latin characters or digits that do not belong in a singable lyric. The planner first asks the LLM to fix such a line; if the retry still contains the image fragment, it substitutes only that line with a natural Japanese lyric and continues the full song. / 画像内のラベルやライセンス表記には、歌詞に向かない英数字が含まれることがあります。作詞器はまずLLMへその行の修正を依頼し、再試行後も画像断片が残る場合だけ、その行を自然な日本語の歌詞へ置換して1曲の生成を続けます。

@@ -1,8 +1,8 @@
 {
   "id": "90faf78b-117e-43f0-bd40-3fb44fa5a837",
   "revision": 0,
-  "last_node_id": 13,
-  "last_link_id": 15,
+  "last_node_id": 15,
+  "last_link_id": 17,
   "nodes": [
     {
       "id": 2,
@@ -161,7 +161,8 @@
           "name": "曲 / Audio",
           "type": "AUDIO",
           "links": [
-            2
+            2,
+            16
           ]
         },
         {
@@ -171,7 +172,8 @@
           "links": [
             3,
             10,
-            11
+            11,
+            17
           ]
         }
       ],
@@ -724,7 +726,7 @@
       ],
       "size": [
         680,
-        2300
+        2680
       ],
       "flags": {},
       "order": 3,
@@ -736,7 +738,7 @@
         "Node name for S&R": "MarkdownNote"
       },
       "widgets_values": [
-        "# Japanese Song Creation / 日本語おまかせ作曲\nJapanese requests become lyrics, vocals and music. Comics and artwork can also become theme songs. / 日本語の希望から歌詞・歌・伴奏を作成。漫画や1枚絵からテーマソングも作れます。\n\n## Setup / 導入\n[Download v1.5.4 / 配布ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.5.4/YuE2_Japanese_LMStudio_v1.5.4.zip) · [README / 詳しい導入手順](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese#readme)\n1. Prepare Windows LM Studio and WSL2 Ubuntu ComfyUI with a working NVIDIA GPU. / WindowsのLM Studioと、NVIDIA GPUが動くWSL2 UbuntuのComfyUIを用意。\n2. Extract the full ZIP and run `python3 -B verify_package.py`, then `python3 install.py --comfyui YOUR_COMFYUI_PATH` in Ubuntu. / ZIP全体を展開し、Ubuntuで左記を実行。配置先は自分のComfyUIへ置換。\n3. Download Qwen3.5 9B Q4_K_M in LM Studio; use node ②'s model-download button for YuE2's 13 required files. / LM StudioでQwen3.5 9B Q4_K_Mを取得し、②のモデル取得ボタンでYuE2の必須13ファイルを取得。\n4. Restart ComfyUI and load this JSON. / ComfyUIを再起動し、このJSONを開きます。\n\n## Folders / フォルダ構成\n```text\nComfyUI/\n├─ custom_nodes/comfyui-yue2-local/\n├─ models/yue2/\n│  ├─ YuE2-3B/\n│  └─ YuE2-Vae/\n├─ user/default/workflows/  ← Workflow / ワークフロー\n└─ output/audio/YuE2/       ← Songs and MIDI / 曲・MIDI\n```\nLM Studio manages Qwen separately. / QwenはLM Studio側で管理します。\nThe separate runtime is selected during installation. / 専用実行環境は導入時に配置します。\n\n## Inputs / 入力\nNormal mode: enter a Japanese request in ①; select presets if desired. / 通常は①へ日本語の希望を入力し、必要ならプリセットを選択。\nUse the input controller for presets, free lyrics and duration; both inputs cannot be OFF. / 切替ノードでプリセット・自由歌詞・時間を設定し、両方OFFは不可。\nBoth ON uses your lyrics and combines preset style with your additions; contradictory styles have no automatic priority. / 両方ONは入力歌詞を使い、曲調はプリセット＋追記。矛盾する曲調の自動優先処理はありません。\nOFF fields are dimmed and read-only; turning them ON restores the values. AI creates every song title. / OFF欄はグレー・編集不可で、ONへ戻すと値を再利用。曲名は全曲AIが作成。\n\n## Images / 画像\nLoad a comic or artwork and enable Visual theme; choose its type and reading order. / 漫画・1枚絵を読み込み、画像テーマをONにして種類・読む順番を選択。\nImage ON fixes full-song mode and lets AI choose lyrics, voice, style, instruments and tempo; normal inputs become inactive. / 画像ONでは1曲構成に固定し、歌詞・声・曲調・楽器・テンポをおまかせ。通常の入力欄は非活性化。\nImage OFF restores normal input. Read the interpretation in Details to check dialogue and the ending. / 画像OFFで通常入力へ戻ります。詳細欄の画像解釈でセリフ・結末を確認。\n\n## Length / 長さ\nDefault: full song from intro to ending; no duration cut. / 初期設定は冒頭から結末までの1曲完走。秒数でカットしません。\nFull song requests intro, verses, choruses, bridge and ending, without trimming. / 1曲はイントロ・各番・サビ・ブリッジ・結末を作り、秒数で切りません。\nNatural keeps the generated length; Target is approximate; Exact fades/cuts or pads silence and preserves original audio. / 可変尺は生成尺を保持。目標尺は目安。ぴったり尺はフェード・カット／無音補完し、元音声を保存。\nLyrics: 4 / 8 / 12 / 16 / 24 / 32 or Custom 1–64 lines; full song and manual lyrics override this count. / 歌詞は4・8・12・16・24・32行または自由1〜64行。1曲・手動歌詞では行数指定を使いません。\n\n## Progress and output / 進行と出力\nLM Studio GPU → unload → YuE2 GPU → playback and MIDI. Startup banner shows the LLM phase; green song border and completion banner show saved audio. / LLM→解放→YuE2→再生・MIDIの順。起動通知でLLM段階、緑枠・完了通知で音声保存完了を表示。\nAudio and MIDI nodes show lyrics, players and download buttons. MIDI uses kana lyric events with approximate note assignment; its preview is synthetic instrument audio. / 音声・MIDIノードに歌詞・再生・ダウンロードを表示。MIDIはかな歌詞の仮割当で、試聴は簡易楽器音。\nThe MIDI player highlights timed kana lyrics, shows instrumental sections and marks playback completion. / MIDIはかな歌詞を再生位置に合わせて強調し、間奏・後奏・再生完了も表示。\nVOCALOID6 6.2+ supports MIDI lyric import; editor singing is untested here. See README for conversion and adjustment. / VOCALOID6 6.2以降はMIDI歌詞読込対応。本体歌唱は未検証。変換・調整手順はREADMEへ。\nSaved under `ComfyUI/output/audio/YuE2/`: title, version and date/time in audio/MIDI download names, plus score and JSON records. / 左記に保存し、音声・MIDIの取得名に曲名・バージョン・年月日時分秒を付加。楽譜・JSONも保存。\n\n\nFLAC is the finished audio; MIDI is note/lyric data. / FLACは完成音声（音質を落とさず圧縮）、MIDIは音符・歌詞データです。\nRecord JSON is not a workflow backup and cannot be imported here. / 日時付き曲フォルダーのJSONは生成記録で、このワークフローへ読み込んで復元する機能はありません。\nSave/export the workflow after generation and keep the audio/MIDI folder together. See README: Output and records for each filename. / 再開には生成後のワークフローを保存・エクスポートし、音声・MIDIの曲フォルダーも保管。各JSONの用途はREADME「出力先と記録」へ。\n\n## Requirements and validation / 必須環境・検証\nModels: YuE2-3B + YuE2-Vae, about 7.8GB, under `models/yue2`; runtime is separate from ComfyUI Python. / 必須モデルは左記2種・約7.8GB。専用環境はComfyUIのPythonと分離。\nText full-song test: 194.9s audio, 283.5s including LLM loading; no truncation or duration cut. Listen to each result. / 文章の1曲検証：194.9秒の曲・LLM読込込み283.5秒。打切り・秒数カットなし。結果は試聴してください。\nModels: CC BY-NC 4.0, noncommercial; integration code: Apache-2.0. / モデルは非商用、連携コードはApache-2.0。各配布元の条件を参照。\n\n### Lyric readings / 歌詞の読み修正\nBetween planner and generation / 作詞→読み修正→曲生成。\nOne word=reading per line / 今日=きょう の形式で1行ずつ入力。\nOnce / 今回だけ、Remember / 記憶・更新、Delete / 単語だけ入力して削除。\nON applies saved readings; OFF keeps dictionary / ONで記憶を適用、OFFでは辞書保持。\nDisplay lyrics are unchanged / 表示歌詞は元の表記を保持。\nReadings are literal; singing may vary / 文字列置換。正しい歌唱を保証せず、再生成で曲も変わる場合があります。\nFull songs use the standard two-verse structure; verse count is not selectable. Manual lyrics are preserved. / 1曲完走は従来の標準構成（2番まで）です。番数選択はありません。手動歌詞はそのまま使います。\n"
+        "# Japanese Song Creation / 日本語おまかせ作曲\nJapanese requests become lyrics, vocals and music. Comics and artwork can also become theme songs. / 日本語の希望から歌詞・歌・伴奏を作成。漫画や1枚絵からテーマソングも作れます。\n\n## Setup / 導入\n[Download v1.6.0 / 配布ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.0/YuE2_Japanese_LMStudio_v1.6.0.zip) · [README / 詳しい導入手順](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese#readme)\n1. Prepare Windows LM Studio and WSL2 Ubuntu ComfyUI with a working NVIDIA GPU. / WindowsのLM Studioと、NVIDIA GPUが動くWSL2 UbuntuのComfyUIを用意。\n2. Extract the full ZIP and run `python3 -B verify_package.py`, then `python3 install.py --comfyui YOUR_COMFYUI_PATH` in Ubuntu. / ZIP全体を展開し、Ubuntuで左記を実行。配置先は自分のComfyUIへ置換。\n3. Download Qwen3.5 9B Q4_K_M in LM Studio; use node ②'s model-download button for YuE2's 13 required files. / LM StudioでQwen3.5 9B Q4_K_Mを取得し、②のモデル取得ボタンでYuE2の必須13ファイルを取得。\n4. Restart ComfyUI and load this JSON. / ComfyUIを再起動し、このJSONを開きます。\n\n## Folders / フォルダ構成\n```text\nComfyUI/\n├─ custom_nodes/comfyui-yue2-local/\n├─ models/yue2/\n│  ├─ YuE2-3B/\n│  └─ YuE2-Vae/\n├─ user/default/workflows/  ← Workflow / ワークフロー\n└─ output/audio/YuE2/       ← Songs and MIDI / 曲・MIDI\n```\nLM Studio manages Qwen separately. / QwenはLM Studio側で管理します。\nThe separate runtime is selected during installation. / 専用実行環境は導入時に配置します。\n\n## Inputs / 入力\nNormal mode: enter a Japanese request in ①; select presets if desired. / 通常は①へ日本語の希望を入力し、必要ならプリセットを選択。\nUse the input controller for presets, free lyrics and duration; both inputs cannot be OFF. / 切替ノードでプリセット・自由歌詞・時間を設定し、両方OFFは不可。\nBoth ON uses your lyrics and combines preset style with your additions; contradictory styles have no automatic priority. / 両方ONは入力歌詞を使い、曲調はプリセット＋追記。矛盾する曲調の自動優先処理はありません。\nOFF fields are dimmed and read-only; turning them ON restores the values. AI creates every song title. / OFF欄はグレー・編集不可で、ONへ戻すと値を再利用。曲名は全曲AIが作成。\n\n## Images / 画像\nLoad a comic or artwork and enable Visual theme; choose its type and reading order. / 漫画・1枚絵を読み込み、画像テーマをONにして種類・読む順番を選択。\nImage ON fixes full-song mode and lets AI choose lyrics, voice, style, instruments and tempo; normal inputs become inactive. / 画像ONでは1曲構成に固定し、歌詞・声・曲調・楽器・テンポをおまかせ。通常の入力欄は非活性化。\nImage OFF restores normal input. Read the interpretation in Details to check dialogue and the ending. / 画像OFFで通常入力へ戻ります。詳細欄の画像解釈でセリフ・結末を確認。\n\n## Length / 長さ\nDefault: full song from intro to ending; no duration cut. / 初期設定は冒頭から結末までの1曲完走。秒数でカットしません。\nFull song requests intro, verses, choruses, bridge and ending, without trimming. / 1曲はイントロ・各番・サビ・ブリッジ・結末を作り、秒数で切りません。\nNatural keeps the generated length; Target is approximate; Exact fades/cuts or pads silence and preserves original audio. / 可変尺は生成尺を保持。目標尺は目安。ぴったり尺はフェード・カット／無音補完し、元音声を保存。\nLyrics: 4 / 8 / 12 / 16 / 24 / 32 or Custom 1–64 lines; full song and manual lyrics override this count. / 歌詞は4・8・12・16・24・32行または自由1〜64行。1曲・手動歌詞では行数指定を使いません。\n\n## Progress and output / 進行と出力\nLM Studio GPU → unload → YuE2 GPU → playback and MIDI. Startup banner shows the LLM phase; green song border and completion banner show saved audio. / LLM→解放→YuE2→再生・MIDIの順。起動通知でLLM段階、緑枠・完了通知で音声保存完了を表示。\nAudio and MIDI nodes show lyrics, players and download buttons. MIDI uses kana lyric events with approximate note assignment; its preview is synthetic instrument audio. / 音声・MIDIノードに歌詞・再生・ダウンロードを表示。MIDIはかな歌詞の仮割当で、試聴は簡易楽器音。\nThe MIDI player highlights timed kana lyrics, shows instrumental sections and marks playback completion. / MIDIはかな歌詞を再生位置に合わせて強調し、間奏・後奏・再生完了も表示。\nVOCALOID6 6.2+ supports MIDI lyric import; editor singing is untested here. See README for conversion and adjustment. / VOCALOID6 6.2以降はMIDI歌詞読込対応。本体歌唱は未検証。変換・調整手順はREADMEへ。\nSaved under `ComfyUI/output/audio/YuE2/`: title, version and date/time in audio/MIDI download names, plus score and JSON records. / 左記に保存し、音声・MIDIの取得名に曲名・バージョン・年月日時分秒を付加。楽譜・JSONも保存。\n\n\nFLAC is the finished audio; MIDI is note/lyric data. / FLACは完成音声（音質を落とさず圧縮）、MIDIは音符・歌詞データです。\nRecord JSON is not a workflow backup and cannot be imported here. / 日時付き曲フォルダーのJSONは生成記録で、このワークフローへ読み込んで復元する機能はありません。\nSave/export the workflow after generation and keep the audio/MIDI folder together. See README: Output and records for each filename. / 再開には生成後のワークフローを保存・エクスポートし、音声・MIDIの曲フォルダーも保管。各JSONの用途はREADME「出力先と記録」へ。\n\n## MV assets / MV素材\n⑥ exports a reusable MV bundle under `ComfyUI/output/mv-assets/`. / ⑥は再利用可能なMV素材一式を左記へ書き出します。\nThe bundle contains final `master.flac`, display lyrics, singing/readings lyrics and `mv_manifest.json`. / 最終音源、表示歌詞、歌唱用読み、機械可読manifestを同梱します。\nLyric timing is intentionally `not_aligned`; align it to `master.flac` before subtitles or lip-sync. / 歌詞時刻は推測せず未整列です。字幕・リップシンク前に最終音源へ時間合わせしてください。\nThe exporter accepts standard ComfyUI AUDIO plus optional JSON, so other singing systems can connect to it. / 標準AUDIOと任意JSONを受けるため、他の歌声システムにも接続できます。\n\n\n## YuE2 to MV / YuE2からMVへ\nAfter each successful song, node ⑥ writes the MV asset bundle at the same time. Open the [MiniMax H3 MV workflow](https://github.com/FURUYAN1234/comfyui-h3-workflows) and pass this folder plus a character sheet. / 曲の完成と同時に⑥がMV素材バンドルを書き出します。[MiniMax H3 MVワークフロー](https://github.com/FURUYAN1234/comfyui-h3-workflows)へ、このフォルダーとキャラクターシートを渡します。\n[MV workflow Release / MV配布ZIP](https://github.com/FURUYAN1234/comfyui-h3-workflows/releases/latest) · [MV note guide / MVのnote解説](https://note.com/happy_duck780/n/ne8a84cb6db37)\nThe two workflows remain independently usable; together they preserve final audio, exact lyrics, subtitles, source-audio lip-sync, variable duration and finishing overlays. / 2本は単独でも利用できます。連携時は最終音源・正確な歌詞・字幕・元曲リップシンク・可変尺・タイトル／リンク表示を引き継ぎます。\n\n## Requirements and validation / 必須環境・検証\nModels: YuE2-3B + YuE2-Vae, about 7.8GB, under `models/yue2`; runtime is separate from ComfyUI Python. / 必須モデルは左記2種・約7.8GB。専用環境はComfyUIのPythonと分離。\nText full-song test: 194.9s audio, 283.5s including LLM loading; no truncation or duration cut. Listen to each result. / 文章の1曲検証：194.9秒の曲・LLM読込込み283.5秒。打切り・秒数カットなし。結果は試聴してください。\nModels: CC BY-NC 4.0, noncommercial; integration code: Apache-2.0. / モデルは非商用、連携コードはApache-2.0。各配布元の条件を参照。\n\n### Lyric readings / 歌詞の読み修正\nBetween planner and generation / 作詞→読み修正→曲生成。\nOne word=reading per line / 今日=きょう の形式で1行ずつ入力。\nOnce / 今回だけ、Remember / 記憶・更新、Delete / 単語だけ入力して削除。\nON applies saved readings; OFF keeps dictionary / ONで記憶を適用、OFFでは辞書保持。\nDisplay lyrics are unchanged / 表示歌詞は元の表記を保持。\nReadings are literal; singing may vary / 文字列置換。正しい歌唱を保証せず、再生成で曲も変わる場合があります。\nFull songs use the standard two-verse structure; verse count is not selectable. Manual lyrics are preserved. / 1曲完走は従来の標準構成（2番まで）です。番数選択はありません。手動歌詞はそのまま使います。\n"
       ],
       "color": "#432",
       "bgcolor": "#653"
@@ -884,6 +886,154 @@
         "上から下",
         "内容を解釈してオリジナル歌詞"
       ]
+    },
+    {
+      "id": 14,
+      "type": "MVAssetBundleExport",
+      "pos": [
+        2540,
+        1450
+      ],
+      "size": [
+        650,
+        720
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [
+        {
+          "localized_name": "audio",
+          "name": "audio",
+          "type": "AUDIO",
+          "link": 16
+        },
+        {
+          "localized_name": "title",
+          "name": "title",
+          "type": "STRING",
+          "widget": {
+            "name": "title"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "display_lyrics",
+          "name": "display_lyrics",
+          "type": "STRING",
+          "widget": {
+            "name": "display_lyrics"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "singing_lyrics",
+          "name": "singing_lyrics",
+          "type": "STRING",
+          "widget": {
+            "name": "singing_lyrics"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "language",
+          "name": "language",
+          "type": "STRING",
+          "widget": {
+            "name": "language"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "source_system",
+          "name": "source_system",
+          "type": "STRING",
+          "widget": {
+            "name": "source_system"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "style",
+          "name": "style",
+          "type": "STRING",
+          "widget": {
+            "name": "style"
+          },
+          "link": null
+        },
+        {
+          "localized_name": "metadata_json",
+          "name": "metadata_json",
+          "type": "STRING",
+          "link": 17
+        }
+      ],
+      "outputs": [
+        {
+          "localized_name": "MV asset bundle / MV素材",
+          "name": "MV asset bundle / MV素材",
+          "type": "MV_ASSET_BUNDLE",
+          "links": []
+        },
+        {
+          "localized_name": "Manifest path / マニフェストの場所",
+          "name": "Manifest path / マニフェストの場所",
+          "type": "STRING",
+          "links": []
+        }
+      ],
+      "title": "⑥ 曲完成と同時にMV素材を書き出す / Export MV assets",
+      "properties": {
+        "Node name for S&R": "MVAssetBundleExport",
+        "ue_properties": {
+          "widget_ue_connectable": {},
+          "version": "7.8",
+          "input_ue_unconnectable": {}
+        }
+      },
+      "widgets_values": [
+        "",
+        "",
+        "",
+        "ja-JP",
+        "YuE2",
+        ""
+      ],
+      "widgets_values_named": {
+        "title": "",
+        "display_lyrics": "",
+        "singing_lyrics": "",
+        "language": "ja-JP",
+        "source_system": "YuE2",
+        "style": ""
+      }
+    },
+    {
+      "id": 15,
+      "type": "MarkdownNote",
+      "pos": [
+        2540,
+        2210
+      ],
+      "size": [
+        650,
+        470
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [],
+      "title": "⑦ 次はMVワークフローへ / Continue to the MV workflow",
+      "properties": {
+        "Node name for S&R": "MarkdownNote"
+      },
+      "widgets_values": [
+        "## 曲と同時にMV素材ができます\n\n⑥は生成成功時に `ComfyUI/output/mv-assets/曲名_日時_ID/` を作ります。曲フォルダーとは別で、同じ実行から同時に作られます。\n\n中身：`master.flac`、表示歌詞、歌唱用読み、`lyrics.json`、`mv_manifest.json`。字幕時刻は推測せず `not_aligned` で渡します。\n\n次に [https://github.com/FURUYAN1234/comfyui-h3-workflows](https://github.com/FURUYAN1234/comfyui-h3-workflows) のMVワークフローを開き、バンドル名とキャラクターシートを指定します。20秒確認または曲末までの可変尺、字幕、リップシンク、画風維持、タイトル、終了リンク、映像・音声フェードを設定できます。\n\n[MV配布ZIP](https://github.com/FURUYAN1234/comfyui-h3-workflows/releases/latest) / [MVのnote解説](https://note.com/happy_duck780/n/ne8a84cb6db37)"
+      ],
+      "color": "#24402f",
+      "bgcolor": "#173322"
     }
   ],
   "links": [
@@ -974,19 +1124,42 @@
       3,
       0,
       "YUE2_PLAN"
+    ],
+    [
+      16,
+      3,
+      0,
+      14,
+      0,
+      "AUDIO"
+    ],
+    [
+      17,
+      3,
+      1,
+      14,
+      7,
+      "STRING"
     ]
   ],
   "groups": [],
   "config": {},
   "extra": {
     "ds": {
-      "scale": 0.52,
+      "scale": 0.68,
       "offset": [
-        350,
-        300
+        60,
+        95
       ]
     },
-    "yue2_version": "1.5.4"
+    "yue2_version": "1.6.0",
+    "yue2_mv_bridge": {
+      "schema_version": 1,
+      "release_version": "1.6.0",
+      "bundle_schema": "comfyui.mv_asset_bundle",
+      "related_mv_repository": "https://github.com/FURUYAN1234/comfyui-h3-workflows",
+      "related_mv_note": "https://note.com/happy_duck780/n/ne8a84cb6db37"
+    }
   },
   "version": 0.4
 }
