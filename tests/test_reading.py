@@ -20,4 +20,10 @@ class Readings(unittest.TestCase):
    p=Path(d)/'dict';p.write_text('broken')
    with self.assertRaises(ValueError):m.apply('{"plan":{"lyrics":"今日"}}',True,'記憶・更新 / Remember','今日=きょう',p)
    self.assertEqual(p.read_text(),'broken')
+ def test_hiragana_plan_disambiguates_lyric_pronoun_but_keeps_honorific(self):
+  source=json.dumps({'plan':{'lyrics':'[Verse]\n赤いリボン揺らして笑う君\n僕と君の夏\n山田君の本'}})
+  lines=json.loads(m.hiragana_plan(source))['plan']['lyrics'].splitlines()
+  self.assertEqual(lines[1],'あかいりぼんゆらしてわらうきみ')
+  self.assertEqual(lines[2],'ぼくときみのなつ')
+  self.assertEqual(lines[3],'やまだくんのほん')
 if __name__=='__main__':unittest.main()

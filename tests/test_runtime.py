@@ -4,6 +4,27 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('planner',ROOT/'runtime/planner.py');planner=importlib.util.module_from_spec(spec);spec.loader.exec_module(planner)
 class RuntimeContract(unittest.TestCase):
+    def test_lm_runtime_retry_after_cold_start_race(self):
+        calls=[];sleeps=[]
+        selected='llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.43.0       ✓            GGUF'
+        def fake_cli(*args,**kwargs):
+            calls.append(args)
+            if args[:2]==('runtime','ls'):return selected
+            if args[0]=='load' and sum(call[0]=='load' for call in calls)==1:
+                raise RuntimeError("LM Studio: Error: No LM Runtime found for model format 'gguf'!")
+            return ''
+        with patch.object(planner,'cli',side_effect=fake_cli),patch.object(planner.time,'sleep',side_effect=sleeps.append):
+            planner.load_model(8192,lambda _:None)
+        self.assertEqual(sum(call[0]=='load' for call in calls),2)
+        self.assertEqual(sleeps,[5])
+
+    def test_lm_runtime_missing_is_reported_before_model_load(self):
+        status='llama.cpp-win-x86_64-nvidia-cuda12-avx2@2.43.0                    GGUF'
+        with patch.object(planner,'cli',return_value=status) as cli,patch.object(planner.time,'sleep'):
+            with self.assertRaisesRegex(RuntimeError,'未選択'):
+                planner.ensure_gguf_runtime(lambda _:None,attempts=2)
+        self.assertTrue(all(call.args[:2]==('runtime','ls') for call in cli.call_args_list))
+
     def test_lm_studio_startup_recovery(self):
         clock=[0]
         def sleep(seconds):clock[0]+=seconds
@@ -34,6 +55,43 @@ class RuntimeContract(unittest.TestCase):
         self.assertNotRegex(cleaned.splitlines()[1],r"[A-Za-zＡ-Ｚａ-ｚ0-9０-９]")
         untouched,changed=planner.sanitize_visual_lyrics("[Verse]\n雨の歌")
         self.assertEqual(untouched,"[Verse]\n雨の歌");self.assertFalse(changed)
+
+    def test_visual_reading_keeps_multiple_characters_separate(self):
+        reading={
+            'characters':[
+                {'id':'人物1','name':'アカリ','appearance':'赤いボブ、眼鏡なし','role':'元気な少女','dialogue':'なし','actions':'笑う'},
+                {'id':'人物2','name':'ヒカリ','appearance':'金髪ボブ、青い眼鏡','role':'幼馴染','dialogue':'なし','actions':'本を読む'}],
+            'relationships':'人物1と人物2は幼馴染','objects':'制服と本','story':'二人の日常','ending':'二人が仲良く歩き出す'}
+        self.assertEqual(planner.validate_visual_reading(reading),reading)
+        formatted=planner.format_visual_reading(reading)
+        self.assertIn('人物1 (アカリ)',formatted);self.assertIn('人物2 (ヒカリ)',formatted)
+        recovered=planner.normalize_visual_reading({**reading,'characters':[dict(reading['characters'][0],name='不明',role='設定上のキャラクター「アカリ」'),reading['characters'][1]]})
+        self.assertEqual(recovered['characters'][0]['name'],'アカリ')
+        defaults=planner.normalize_visual_reading({**reading,'characters':[dict(reading['characters'][0],id='',name='',role='',dialogue='',actions='')]})
+        self.assertEqual(defaults['characters'][0]['id'],'人物1')
+        self.assertEqual(defaults['characters'][0]['name'],'不明')
+        self.assertEqual(defaults['characters'][0]['role'],'不明')
+        self.assertEqual(defaults['characters'][0]['dialogue'],'なし')
+        self.assertEqual(defaults['characters'][0]['actions'],'なし')
+        old_shape={**reading,'characters':'アカリとヒカリ'}
+        duplicate={**reading,'characters':[reading['characters'][0],dict(reading['characters'][1],id='人物1')]}
+        incomplete={**reading,'characters':[dict(reading['characters'][0])]}
+        del incomplete['characters'][0]['dialogue']
+        for bad in (old_shape,duplicate,incomplete):
+            with self.assertRaises(ValueError):planner.validate_visual_reading(bad)
+
+    def test_visual_reading_retries_one_incomplete_response(self):
+        good={
+            'characters':[{'id':'人物1','name':'アカリ','appearance':'赤髪','role':'主人公','dialogue':'なし','actions':'笑う'}],
+            'relationships':'一人','objects':'制服','story':'日常','ending':'笑顔'}
+        bad={**good,'characters':[dict(good['characters'][0],appearance='')]}
+        response=lambda value:{'choices':[{'finish_reason':'stop','message':{'content':json.dumps(value,ensure_ascii=False)}}]}
+        body={'messages':[{'role':'system','content':'read'},{'role':'user','content':'image'}],'temperature':.1}
+        progress=[]
+        with patch.object(planner,'api',side_effect=[response(bad),response(good)]) as api:
+            reading,retries=planner.read_visual_story('http://test',body,progress.append)
+        self.assertEqual(reading,good);self.assertEqual(retries,1);self.assertEqual(api.call_count,2)
+        self.assertIn('補正',progress[0])
 
     def test_full_song_structure(self):
         d=planner.duration_plan(True,planner.FULL_SONG,30,7)

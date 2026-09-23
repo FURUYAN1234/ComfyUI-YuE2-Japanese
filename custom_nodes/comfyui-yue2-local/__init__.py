@@ -248,6 +248,8 @@ class YuE2LocalSong:
         bar.update_absolute(5,5)
         details={'workflow_version':Path(__file__).with_name('VERSION').read_text().strip(),'created_at':job[:14],'title':plan['title'],'folder':str(output),'audio_seconds':result['audio_seconds'],'lyrics':data.get('display_lyrics',plan['lyrics']),'singing_lyrics':plan['lyrics'],'language':'ja-JP','source_system':'YuE2','style':plan['style'],'target_seconds':data.get('report',{}).get('duration',{}).get('target_seconds'),'duration_mode':data.get('report',{}).get('duration',{}).get('mode','歌詞量で指定（従来）'),'song_generation_seconds':round(time.monotonic()-start,2),'duration_note':'目標秒数は目安です。実際の秒数はaudio_secondsを確認してください。','note':'日本語歌唱の品質は試聴して確認してください。モデルはCC BY-NC 4.0。'}
         if data.get('report',{}).get('image_reading'):details['image_reading']=data['report']['image_reading']
+        if data.get('report',{}).get('characters'):details['characters']=data['report']['characters']
+        if data.get('report',{}).get('visual_story'):details['visual_story']=data['report']['visual_story']
         if chosen:
             details.update(creation_mode=chosen['mode'],settings=chosen,duration_mode=chosen['timing'],target_seconds=None if chosen['timing'] in ['可変尺（自然な長さ）','1曲（イントロ〜エンディング）'] else chosen['seconds'],postprocess=finish)
             if chosen['timing']=='ぴったり尺（編集）':details['duration_note']='指定尺へ編集済み。末尾フェード・カット／無音補完を使用。元音声はaudio_original.flacに保存。'

@@ -16,7 +16,7 @@ import soundfile as sf
 
 
 SCHEMA = "comfyui.mv_asset_bundle"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 _SAFE_METADATA_KEYS = (
     "workflow_version",
     "creation_mode",
@@ -25,6 +25,15 @@ _SAFE_METADATA_KEYS = (
     "postprocess",
     "settings",
 )
+_CHARACTER_FIELDS = ("id", "name", "appearance", "role", "dialogue", "actions")
+_CHARACTER_FIELD_LIMITS = {
+    "id": 64,
+    "name": 160,
+    "appearance": 4000,
+    "role": 1000,
+    "dialogue": 4000,
+    "actions": 4000,
+}
 
 
 def _metadata(value):
@@ -75,6 +84,54 @@ def _write_text(path, value):
     Path(path).write_text(value + ("\n" if value else ""), encoding="utf-8")
 
 
+def _visual_metadata(metadata):
+    """Return the portable, strictly validated visual story subset."""
+    story = metadata.get("visual_story")
+    if story is None:
+        story = {}
+    if not isinstance(story, dict):
+        raise ValueError("visual_story はJSONオブジェクトで指定してください。")
+    characters = metadata.get("characters", story.get("characters"))
+    if characters is None:
+        return None
+    if not isinstance(characters, list) or not 1 <= len(characters) <= 12:
+        raise ValueError("characters は1～12人の配列で指定してください。")
+    clean = []
+    seen_ids = set()
+    for index, character in enumerate(characters, 1):
+        if not isinstance(character, dict):
+            raise ValueError(f"characters[{index}] はJSONオブジェクトで指定してください。")
+        if not set(_CHARACTER_FIELDS).issubset(character):
+            raise ValueError(f"characters[{index}] の項目が不足しています。")
+        item = {}
+        for field in _CHARACTER_FIELDS:
+            value = character.get(field, "")
+            if not isinstance(value, str):
+                raise ValueError(f"characters[{index}].{field} は文字列で指定してください。")
+            value = " ".join(value.split())
+            if len(value) > _CHARACTER_FIELD_LIMITS[field]:
+                raise ValueError(f"characters[{index}].{field} が長すぎます。")
+            item[field] = value
+        if not item["id"]:
+            raise ValueError(f"characters[{index}].id は空にできません。")
+        if item["id"] in seen_ids:
+            raise ValueError(f"characters のidが重複しています: {item['id']}")
+        seen_ids.add(item["id"])
+        clean.append(item)
+    visual = {"characters": clean}
+    for field in ("relationships", "story", "ending"):
+        value = story.get(field, metadata.get(field, ""))
+        if value is None:
+            value = ""
+        if not isinstance(value, str):
+            raise ValueError(f"visual_story.{field} は文字列で指定してください。")
+        value = " ".join(value.split())
+        if len(value) > 12000:
+            raise ValueError(f"visual_story.{field} が長すぎます。")
+        visual[field] = value
+    return visual
+
+
 def export_mv_bundle(
     waveform,
     sample_rate,
@@ -102,6 +159,7 @@ def export_mv_bundle(
     style = _text(style, metadata, "style")
     language = str(language or metadata.get("language") or "und").strip() or "und"
     source_system = str(source_system or metadata.get("source_system") or "generic").strip() or "generic"
+    visual = _visual_metadata(metadata)
 
     if len(title) > 160 or len(display_lyrics) > 100000 or len(singing_lyrics) > 100000 or len(style) > 20000:
         raise ValueError("MV素材の曲名・歌詞・曲調が長すぎます。")
@@ -192,6 +250,8 @@ def export_mv_bundle(
             "source_metadata": safe_metadata,
             "integrity": integrity,
         }
+        if visual is not None:
+            manifest["visual"] = visual
         (temporary / "mv_manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         temporary.replace(final)
     except BaseException:

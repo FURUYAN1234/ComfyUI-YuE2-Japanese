@@ -76,6 +76,9 @@ def hiragana_plan(plan_text):
             # Uppercase initialisms have explicit letter readings (AI, CPU, etc.).
             letters=dict(zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ',['えー','びー','しー','でぃー','いー','えふ','じー','えいち','あい','じぇー','けー','える','えむ','えぬ','おー','ぴー','きゅー','あーる','えす','てぃー','ゆー','ぶい','だぶりゅー','えっくす','わい','ぜっと']))
             line=re.sub(r'(?<![A-Za-z])[A-Z]{2,}(?![A-Za-z])',lambda m:''.join(letters[c] for c in m.group()),line)
+            # pykakasi reads the lyric pronoun 君 as the honorific "くん". Treat
+            # it as "きみ" only when it is not attached to a kanji name.
+            line=re.sub(r'(?<![\u3400-\u9fff々])君(?=(?:が|を|に|へ|と|は|も|の|なら|だ|です|じゃ|から|まで|だけ|より|しか|こそ|さえ|って|[、。！？!?]|$))','きみ',line)
             lines.append(''.join(part['hira'] for part in converter.convert(line)))
     sung='\n'.join(lines);data['plan']['lyrics']=sung
     data.setdefault('pronunciation',{})['singing_lyrics']=sung

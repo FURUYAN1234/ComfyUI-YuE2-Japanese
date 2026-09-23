@@ -2,21 +2,25 @@
 
 ![日本語でおまかせ作曲](assets/note-thumbnail-v1.4.0.png)
 
-## v1.6.0：曲の完成と同時に、MV素材も別フォルダーへ書き出す
+## v1.6.1：複数キャラシートを別人物として作詞し、MVへ引き継ぐ
 
-作曲ワークフローとMVワークフローをつなげました。曲の生成が成功すると、通常の `ComfyUI/output/audio/YuE2/日時_ID/` とは別に、⑥「曲完成と同時にMV素材を書き出す」が `ComfyUI/output/mv-assets/曲名_日時_ID/` を同時に作ります。
+1枚のキャラクターシートや漫画画像に複数人がいても、1～12人を別々の人物として読み取るようにしました。名前、外見、役割、セリフ、行動、人物同士の関係を安定ID付きで保持し、表情差分やポーズ差分を別人として数えたり、複数人を1人へ統合したりしません。
+
+曲の生成が成功すると、通常の `ComfyUI/output/audio/YuE2/日時_ID/` とは別に、⑥「曲完成と同時にMV素材を書き出す」が `ComfyUI/output/mv-assets/曲名_日時_ID/` を同時に作ります。
 
 ![YuE2からMiniMax H3 MVへの連携](assets/workflow-bridge-yue2-to-mv-v1.2.0.png)
 
-MV素材には、完成した `master.flac`、表示用の正確な歌詞、歌唱用の読み、`lyrics.json`、元ファイルのハッシュを持つ `mv_manifest.json` を収録します。歌詞時刻は推測して埋めず `not_aligned` と明示し、次のMVワークフローで最終音源へ合わせます。
+MV素材には、完成した `master.flac`、表示用の正確な歌詞、歌唱用の読み、`lyrics.json`、元ファイルのハッシュを持つ `mv_manifest.json` を収録します。v1.6.1のschema v2では人物ごとのID・外見・役割・関係性も収録し、次のMVワークフローが同じシート内の人物を `<Subject 1>`、`<Subject 2>`…として別々に固定できます。歌詞時刻は推測して埋めず `not_aligned` と明示し、次のMVワークフローで最終音源へ合わせます。
 
-![v1.6.0の実ワークフロー](assets/workflow-yue2-v1.6.0.png)
+実機では2人物の同じシートを使い、通常経路から181.798667秒・48 kHzステレオの曲とschema v2のMV素材を生成しました。アカリの赤橙色ボブ・眼鏡なし、ヒカリの金髪ボブ・青い目・丸眼鏡、2人の幼馴染関係を別々に保持し、3人目や表情差分を別人物として登録していないことを確認しています。
 
-⑦の説明枠からMiniMax H3 MVワークフローへ進めます。キャラクター画像を足し、日本語で雰囲気を指定すると、20秒などの確認尺または曲末までの可変尺、字幕、元曲リップシンク指示、画風維持、タイトル、終了リンク、映像・音声フェード付きMVを生成できます。
+![v1.6.1でも維持するv1.6.0の実ワークフロー配置](assets/workflow-yue2-v1.6.0.png)
 
-- [YuE2 v1.6.0 導入ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.0/YuE2_Japanese_LMStudio_v1.6.0.zip)
-- [YuE2 v1.6.0 Release](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.0)
-- [MiniMax H3 MVワークフロー](https://github.com/FURUYAN1234/comfyui-h3-workflows/releases/tag/v1.2.0)
+⑦の説明枠からMiniMax H3 MVワークフローへ進めます。作曲時と同じキャラクターシートを接続すると、MV側はmanifestの人物IDとシート画像を照合し、人物の融合・入れ替わり・分身を禁止した演出指示を作ります。20秒などの確認尺または曲末までの可変尺、字幕、元曲リップシンク指示、画風維持、タイトル、終了リンク、映像・音声フェード付きMVを生成できます。
+
+- [YuE2 v1.6.1 導入ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.1/YuE2_Japanese_LMStudio_v1.6.1.zip)
+- [YuE2 v1.6.1 Release](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.1)
+- [MiniMax H3 MVワークフロー](https://github.com/FURUYAN1234/comfyui-h3-workflows/releases/tag/v1.2.1)
 - MVの詳しいnote：`https://note.com/happy_duck780/n/ne8a84cb6db37`
 
 書き出しノードは標準ComfyUI `AUDIO` と任意JSONを受けるため、同じ受け渡し仕様を使えば他の歌声システムにも応用できます。既存の曲フォルダーへファイルを混ぜず、作曲用の記録とMV受け渡し素材を分離しています。
@@ -58,8 +62,8 @@ LM StudioのQwen3.5 9Bがこの文章から歌詞と曲調を作り、YuE2が歌
 
 ## ワークフローの入手
 
-- [導入ZIP v1.6.0](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.0/YuE2_Japanese_LMStudio_v1.6.0.zip)
-- [ワークフローJSON](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.0/YuE2_Japanese_LMStudio_GPU.json)
+- [導入ZIP v1.6.1](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.1/YuE2_Japanese_LMStudio_v1.6.1.zip)
+- [ワークフローJSON](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.1/YuE2_Japanese_LMStudio_GPU.json)
 
 初回はZIP全体を導入してください。JSON単体は導入済み環境への読み込み用です。
 

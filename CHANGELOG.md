@@ -1,3 +1,11 @@
+# v1.6.1 / Multi-character sheets and MV handoff / 複数キャラシートとMV連携
+
+- Read 1–12 distinct characters from one uploaded sheet and retain stable IDs, names, appearance, roles, dialogue, actions, and relationships instead of flattening them into one singer. / 1枚のシートから1～12人を別々に読み取り、1人の歌唱者へ統合せず、ID・名前・外見・役割・セリフ・行動・関係性を保持。
+- Include the validated character contract in MV bundle schema v2; legacy and generic bundles without visual metadata remain supported. / 検査済み人物契約をMVバンドルschema v2へ収録し、画像情報のない旧版・汎用バンドルも継続対応。
+- Recover from the observed LM Studio GGUF cold-start race with bounded readiness checks and retries. / 実際に発生したLM Studio GGUFのコールドスタート競合を、上限付き準備確認と再試行で復旧。
+- Improve the lyric-reading heuristic for the pronoun `君` while preserving honorific uses. / 歌詞中の代名詞「君」の読みを改善し、敬称としての用法は維持。
+- Verify the normal image-to-song route with a two-person sheet: 181.798667-second 48 kHz stereo audio and a schema-v2 bundle preserving two distinct identities and their relationship. / 2人物シートで画像から作曲する通常経路を実行し、181.798667秒・48 kHzステレオ音声と、2人の別ID・外見・関係を保持したschema v2バンドルを確認。
+
 # v1.6.0 / MV asset bridge / MV素材連携
 
 - Add `MVAssetBundleExport`, a reusable node that accepts standard ComfyUI `AUDIO` plus optional metadata and writes a portable MV bundle after a successful song. / 標準ComfyUI `AUDIO` と任意メタデータを受け、曲成功後に可搬MV素材を書き出す汎用ノードを追加。

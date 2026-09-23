@@ -42,6 +42,29 @@ class MVExportTests(unittest.TestCase):
                     "source_system": "YuE2",
                     "workflow_version": "1.5.4",
                     "folder": "/private/source/path",
+                    "characters": [
+                        {
+                            "id": "akari",
+                            "name": "アカリ",
+                            "appearance": "赤い長髪、青い瞳",
+                            "role": "主人公",
+                            "dialogue": "一番を担当",
+                            "actions": "海辺で歌う",
+                        },
+                        {
+                            "id": "hikari",
+                            "name": "ヒカリ",
+                            "appearance": "金髪、眼鏡",
+                            "role": "親友",
+                            "dialogue": "二番を担当",
+                            "actions": "隣で歌う",
+                        },
+                    ],
+                    "visual_story": {
+                        "relationships": "アカリとヒカリは親友",
+                        "story": "二人の夏の思い出",
+                        "ending": "夕暮れに並んで笑う",
+                    },
                 },
                 ensure_ascii=False,
             ),
@@ -71,6 +94,7 @@ class MVExportTests(unittest.TestCase):
         manifest = json.loads((folder / "mv_manifest.json").read_text(encoding="utf-8"))
         lyrics = json.loads((folder / "lyrics.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["schema"], "comfyui.mv_asset_bundle")
+        self.assertEqual(manifest["schema_version"], 2)
         self.assertEqual(manifest["title"], "テスト曲")
         self.assertEqual(manifest["source_system"], "YuE2")
         self.assertEqual(manifest["audio"]["file"], "master.flac")
@@ -80,6 +104,9 @@ class MVExportTests(unittest.TestCase):
         self.assertEqual(lyrics["singing_text"], "そらにうたう")
         self.assertEqual(lyrics["segments"], [])
         self.assertNotIn("folder", manifest["source_metadata"])
+        self.assertEqual([item["id"] for item in manifest["visual"]["characters"]], ["akari", "hikari"])
+        self.assertEqual(manifest["visual"]["characters"][1]["appearance"], "金髪、眼鏡")
+        self.assertEqual(manifest["visual"]["relationships"], "アカリとヒカリは親友")
         for name, expected in manifest["integrity"].items():
             payload = (folder / name).read_bytes()
             self.assertEqual(expected["bytes"], len(payload))
@@ -93,6 +120,15 @@ class MVExportTests(unittest.TestCase):
         )
         manifest = json.loads(Path(result["manifest_path"]).read_text(encoding="utf-8"))
         self.assertEqual(manifest["lyrics"]["timing_status"], "not_applicable")
+        self.assertNotIn("visual", manifest)
+
+    def test_rejects_malformed_or_duplicate_character_ids(self):
+        with self.assertRaises(ValueError):
+            self.export(metadata={"characters": [{"id": "one"}, {"id": "one"}]}, bundle_id="test0007")
+        with self.assertRaises(ValueError):
+            self.export(metadata={"characters": [{"id": 1}]}, bundle_id="test0008")
+        with self.assertRaises(ValueError):
+            self.export(metadata={"characters": []}, bundle_id="test0009")
 
     def test_rejects_bad_metadata_nan_clipping_and_overwrite(self):
         with self.assertRaises(ValueError):
