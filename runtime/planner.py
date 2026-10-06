@@ -18,25 +18,41 @@ def endpoint():
   fields=line.split()
   if fields[1]=='00000000': return 'http://'+socket.inet_ntoa(struct.pack('<L',int(fields[2],16)))+':1234'
  raise RuntimeError('WSLのWindows側アドレスを取得できません。')
+def windows_cli_env():
+ env=os.environ.copy()
+ # Long-running ComfyUI can retain a session socket that has disappeared.
+ if env.get('WSL_DISTRO_NAME') and not Path(env.get('WSL_INTEROP','')).is_socket():
+  for candidate in ('/run/WSL/1_interop','/run/WSL/2_interop'):
+   if Path(candidate).is_socket():
+    env['WSL_INTEROP']=candidate
+    break
+ return env
 def cli_path():
  configured=os.environ.get('YUE2_LMS_CLI')
  if configured:
   if not Path(configured).is_file():raise RuntimeError('YUE2_LMS_CLIの実行ファイルがありません。')
   return configured
- ps=shutil.which('powershell.exe')
- if ps:
-  r=subprocess.run([ps,'-NoProfile','-Command',"[Environment]::GetFolderPath('LocalApplicationData')"],capture_output=True,timeout=15,check=True)
-  windows=r.stdout.decode(errors='replace').strip()
-  base=subprocess.check_output(['wslpath','-u',windows],text=True,timeout=5).strip()
-  candidate=Path(base)/'Programs/LM Studio/resources/app/.webpack/lms.exe'
-  if candidate.is_file():return str(candidate)
  found=shutil.which('lms') or shutil.which('lms.exe')
  if found:return found
+ ps=shutil.which('powershell.exe')
+ if ps:
+  try:
+   r=subprocess.run([ps,'-NoProfile','-Command',"[Environment]::GetFolderPath('LocalApplicationData')"],capture_output=True,timeout=15,check=True,env=windows_cli_env())
+   windows=r.stdout.decode(errors='replace').strip()
+   base=subprocess.check_output(['wslpath','-u',windows],text=True,timeout=5).strip()
+   candidate=Path(base)/'Programs/LM Studio/resources/app/.webpack/lms.exe'
+   if candidate.is_file():return str(candidate)
+  except (OSError,subprocess.SubprocessError) as exc:
+   detail=(getattr(exc,'stderr',None) or b'').decode(errors='replace').strip()
+   raise RuntimeError('WindowsのLM Studio CLIを確認できません。WSLとLM Studioの起動状態を確認してください。'+(' 詳細: '+detail[-700:] if detail else ' '+str(exc))) from exc
  raise RuntimeError('LM Studio CLIがありません。WindowsにLM Studioを導入し、READMEのCLI確認を実行してください。')
 def cli(*args,timeout=180):
  exe=cli_path()
- r=subprocess.run([exe,*args],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout)
- if r.returncode: raise RuntimeError('LM Studio: '+r.stderr.decode(errors='replace')[-700:])
+ try:
+  r=subprocess.run([exe,*args],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,env=windows_cli_env())
+ except OSError as exc:
+  raise RuntimeError('LM Studio CLIを実行できません。WSLとLM Studioの起動状態を確認してください。 '+str(exc)) from exc
+ if r.returncode: raise RuntimeError('LM Studio: '+(r.stderr or r.stdout).decode(errors='replace')[-700:])
  return r.stdout.decode(errors='replace')
 def selected_gguf_runtime(status):
  return any('GGUF' in line.upper() and '✓' in line for line in str(status).splitlines())

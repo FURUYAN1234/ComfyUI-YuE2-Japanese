@@ -1,3 +1,5 @@
+> 現行ソースと名前付き導入ZIPはv1.6.2です。LM Studioの起動連携修正と複数キャラ機能を含みます。
+
 # 日本語でおまかせ作曲。漫画・1枚絵からテーマソングも作れるComfyUI導入ガイド
 
 ![日本語でおまかせ作曲](assets/note-thumbnail-v1.4.0.png)
@@ -18,8 +20,8 @@ MV素材には、完成した `master.flac`、表示用の正確な歌詞、歌�
 
 ⑦の説明枠からMiniMax H3 MVワークフローへ進めます。作曲時と同じキャラクターシートを接続すると、MV側はmanifestの人物IDとシート画像を照合し、人物の融合・入れ替わり・分身を禁止した演出指示を作ります。20秒などの確認尺または曲末までの可変尺、字幕、元曲リップシンク指示、画風維持、タイトル、終了リンク、映像・音声フェード付きMVを生成できます。
 
-- [YuE2 v1.6.1 導入ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.1/YuE2_Japanese_LMStudio_v1.6.1.zip)
-- [YuE2 v1.6.1 Release](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.1)
+- [YuE2 v1.6.2 導入ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.2/YuE2_Japanese_LMStudio_v1.6.2.zip)
+- [YuE2 v1.6.2 Release](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.2)
 - [MiniMax H3 MVワークフロー](https://github.com/FURUYAN1234/comfyui-h3-workflows/releases/tag/v1.2.1)
 - MVの詳しいnote：`https://note.com/happy_duck780/n/ne8a84cb6db37`
 
@@ -62,8 +64,8 @@ LM StudioのQwen3.5 9Bがこの文章から歌詞と曲調を作り、YuE2が歌
 
 ## ワークフローの入手
 
-- [導入ZIP v1.6.1](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.1/YuE2_Japanese_LMStudio_v1.6.1.zip)
-- [ワークフローJSON](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.1/YuE2_Japanese_LMStudio_GPU.json)
+- [導入ZIP v1.6.2](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.2/YuE2_Japanese_LMStudio_v1.6.2.zip)
+- [ワークフローJSON](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.2/YuE2_Japanese_LMStudio_GPU.json)
 
 初回はZIP全体を導入してください。JSON単体は導入済み環境への読み込み用です。
 
@@ -191,7 +193,7 @@ unzip /mnt/c/Users/Windowsのユーザー名/Downloads/受け取ったZIP名.zip
 展開されたフォルダーへ移動します。`README.md` と `install.py` が見える階層が正しい位置です。ブラウザーで編集中のワークフローを保存し、ComfyUIの実行キューが空の状態にしてから導入してください。
 
 ```bash
-cd ~/Downloads/yue2-packages/YuE2_Japanese_LMStudio_v1.5.1
+cd ~/Downloads/yue2-packages/YuE2_Japanese_LMStudio_v1.6.2
 python3 verify_package.py
 python3 install.py --comfyui ~/ComfyUI
 ```
@@ -246,7 +248,7 @@ export YUE2_LMS_CLI='/mnt/c/実際の配置先/lms.exe'
 **重み2ファイルだけでは動きません。** 設定・トークナイザー・ライセンスを含む13ファイルが必要です。ComfyUIの版によってはブラウザーのDownloadsへ保存され、自動でWSLの正しいフォルダーへ配置されません。**②の「必須モデル一式を取得 / Download models」ボタン**なら、全13ファイルを所定位置へ保存し、サイズとSHA256も確認します。取得中は同じボタンに状態を表示します。失敗時にはエラーが表示され、未完了の `.part` は完成品として使われません。ボタンと同じ処理をUbuntuから実行する方法は次です。
 
 ```bash
-cd ~/Downloads/yue2-packages/YuE2_Japanese_LMStudio_v1.5.1
+cd ~/Downloads/yue2-packages/YuE2_Japanese_LMStudio_v1.6.2
 python3 download_models.py --comfyui ~/ComfyUI
 python3 download_models.py --comfyui ~/ComfyUI --check-only
 ```
@@ -319,6 +321,37 @@ ComfyUI/models/yue2/
 日本語の曖昧な指示はLLMが具体的な歌詞と英語の曲調へ変換できました。またYuE2単体へ日本語の曲調と日本語歌詞を渡す実験でも生成は成功しています。「日本語は全く使えない」という結果ではありません。ただし、曖昧な要望をそのまま毎回意図通りに歌へ変換する能力の保証でもありません。[公式デモ](https://map-yue2.github.io/)にも日本語歌唱例があります。
 
 ## 困ったとき
+
+### LM Studioで止まったときの復旧手順
+
+作詞前に `powershell.exe`・`GetFolderPath('LocalApplicationData')` を含む `subprocess.CalledProcessError` が出た場合は、Windows側のLM Studio CLIを調べる処理で失敗しています。接続タイムアウトや `No LM Runtime found for model format 'gguf'` は、APIやRuntimeの確認が必要な別の症状です。
+
+1. 未保存のワークフローと入力を保存し、他のComfyUIジョブが動いていないことを確認します。WindowsでLM Studioを開き、起動完了を待ちます。
+2. WindowsのPowerShellで次の3つを確認します。独自配置では実際のCLIパスに置き換えます。GGUF Runtimeが未選択ならLM StudioのRuntime設定で導入済みのものを選び、Qwen3.5 9B Q4_K_Mの取得を完了させます。
+
+```powershell
+& "$env:USERPROFILE\.lmstudio\bin\lms.exe" --version
+& "$env:USERPROFILE\.lmstudio\bin\lms.exe" server status
+& "$env:USERPROFILE\.lmstudio\bin\lms.exe" runtime ls
+```
+
+3. Developer画面でAPIがポート1234で動き、ワークフローが使うWindows側ゲートウェイのアドレスへWSLから接続できることを確認します。アプリの起動だけではAPIの準備完了とは判断できません。
+4. 保存後、他のジョブがないComfyUIを停止し、新しいUbuntuターミナルから普段の起動方法で起動し直して、保存済みワークフローを開き再実行します。長時間起動したプロセスに古いWSL連携先が残る場合があるため、ブラウザーだけの再読込では足りません。
+
+PowerShellの探索だけが失敗し、CLI自体は動く場合は、ComfyUIを起動する前の同じUbuntuシェルで実パスを指定できます。`YOUR_WINDOWS_USER` を自分のWindowsユーザー名に置換し、ファイルの存在を確認してください。
+
+```bash
+export YUE2_LMS_CLI="/mnt/c/Users/YOUR_WINDOWS_USER/.lmstudio/bin/lms.exe"
+"$YUE2_LMS_CLI" --version
+```
+
+この設定はCLI探索の迂回であり、API停止・接続先・ポートの誤りやRuntime・モデル不足は別途確認します。今回のためにComfyUI本体をGit更新する必要はありません。
+
+2026年10月6日の検証では、ローカル連携コードの対処後、起動テスト19件と同じ失敗入力の通常経路を確認し、144.7秒の音声とMIDIを保存できました。最初のPowerShell失敗は再現できず、手動再起動だけの効果は未確認です。このコード対処はv1.6.2のソースと導入ZIPに含まれています。
+
+詳しい操作は[LM Studio CLI](https://lmstudio.ai/docs/cli)、[APIサーバー](https://lmstudio.ai/docs/developer/core/server)、[Runtime](https://lmstudio.ai/docs/cli/runtime/runtime)、[WSL連携](https://wsl.dev/technical-documentation/interop/)の公式資料も参照してください。
+
+
 
 |症状|確認する場所・対処|
 |---|---|

@@ -1,8 +1,10 @@
 # Japanese Song Creation / 日本語おまかせ作曲 — LM Studio × YuE2 / ComfyUI
 
-[Download this release / この版をダウンロード](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.1)
+[Latest published ZIP release / 取得可能な最新ZIP配布版](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.2)
 
-[Installer ZIP / 導入用ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.1/YuE2_Japanese_LMStudio_v1.6.1.zip) · [Workflow JSON / ワークフローJSON](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.1/YuE2_Japanese_LMStudio_GPU.json)
+Current source and installer ZIP are v1.6.2, including LM Studio startup recovery and the existing multi-character features. / 現行ソースと導入ZIPはv1.6.2です。LM Studioの起動連携修正と既存の複数キャラ機能を含みます。
+
+[Installer ZIP / 導入用ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.2/YuE2_Japanese_LMStudio_v1.6.2.zip) · [Workflow JSON / ワークフローJSON](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.2/YuE2_Japanese_LMStudio_GPU.json)
 
 Install the complete ZIP first; the JSON is also provided separately for importing after setup. / 初回はZIP一式を導入し、環境構築後の読込用にJSONも単独配布しています。
 
@@ -72,7 +74,7 @@ Normal text, preset, free-lyrics, line-count and seconds controls become inactiv
 
 Read the image interpretation in Details to check dialogue and the ending; small text or unusual layouts can be misread. / 詳細欄の画像解釈でセリフや結末を確認してください。細かな文字や特殊なレイアウトは読み違える場合があります。
 
-All output titles are AI-generated, including manual-lyrics songs. Downloads use `TITLE_v1.6.1_YYYYMMDDHHMMSS.flac` and `.mid` with the same timestamp. / 手動歌詞を含む全曲の曲名はAIが考え、ダウンロード名は `曲名_v1.6.1_年月日時分秒.flac` と `.mid` で同じ日時を使います。
+All output titles are AI-generated, including manual-lyrics songs. Downloads use `TITLE_v1.6.2_YYYYMMDDHHMMSS.flac` and `.mid` with the same timestamp. / 手動歌詞を含む全曲の曲名はAIが考え、ダウンロード名は `曲名_v1.6.2_年月日時分秒.flac` と `.mid` で同じ日時を使います。
 
 ## LLM startup and progress / LLMの起動・進行表示
 
@@ -200,7 +202,7 @@ Replace `YOUR_WINDOWS_USER` with your Windows username and use the actual downlo
 
 ```bash
 mkdir -p ~/Downloads/yue2-packages
-unzip /mnt/c/Users/YOUR_WINDOWS_USER/Downloads/YuE2_Japanese_LMStudio_v1.6.1.zip -d ~/Downloads/yue2-packages
+unzip /mnt/c/Users/YOUR_WINDOWS_USER/Downloads/YuE2_Japanese_LMStudio_v1.6.2.zip -d ~/Downloads/yue2-packages
 ```
 
 Enter the extracted folder containing `README.md` and `install.py`. / `README.md` と `install.py` が見える展開先フォルダーへ移動してください。
@@ -208,7 +210,7 @@ Enter the extracted folder containing `README.md` and `install.py`. / `README.md
 Save unsaved browser workflows and let the ComfyUI queue finish before installation. / 導入前にブラウザーで編集中のワークフローを保存し、ComfyUIの実行キューが空になるまで待ってください。
 
 ```bash
-cd ~/Downloads/yue2-packages/YuE2_Japanese_LMStudio_v1.5.1
+cd ~/Downloads/yue2-packages/YuE2_Japanese_LMStudio_v1.6.2
 python3 verify_package.py
 python3 install.py --comfyui ~/ComfyUI
 ```
@@ -297,7 +299,7 @@ Progress and errors appear on the button, and incomplete `.part` files are never
 These Ubuntu commands run the same download and verification process. / Ubuntuから次のコマンドでも同じ取得・検査処理を実行できます。
 
 ```bash
-cd ~/Downloads/yue2-packages/YuE2_Japanese_LMStudio_v1.5.1
+cd ~/Downloads/yue2-packages/YuE2_Japanese_LMStudio_v1.6.2
 python3 download_models.py --comfyui ~/ComfyUI
 python3 download_models.py --comfyui ~/ComfyUI --check-only
 ```
@@ -507,20 +509,49 @@ The [official demo](https://map-yue2.github.io/) also contains Japanese singing 
 | Slow cancellation / 中止の反映が遅い | YuE2 has subprocess cancellation, but LM Studio loading or API waits can take up to about 180 seconds / YuE2子プロセスは停止処理があるが、LM Studioロード・API応答中は最大約180秒の待ちが残る場合あり |
 | Unexpected length or lyrics / 秒数・歌詞が期待と違う | Inspect node ④, listen, and change the seed; use exact-edit mode only when a fixed duration matters / ④と音声を確認しseedで別候補を作成、固定尺にはぴったり尺の編集を使用 |
 
+### Recover LM Studio before songwriting / 作詞前に止まったときのLM Studio復旧
+
+A `subprocess.CalledProcessError` mentioning `powershell.exe` and `GetFolderPath('LocalApplicationData')` means Windows CLI discovery failed before songwriting. A connection timeout or `No LM Runtime found for model format 'gguf'` needs a different check. / `powershell.exe` と `GetFolderPath('LocalApplicationData')` を含む `subprocess.CalledProcessError` は、作詞前のWindows CLI探索での失敗です。接続タイムアウトや `No LM Runtime found for model format 'gguf'` は別の確認が必要です。
+
+1. Save unsaved workflows and inputs, and check that no other ComfyUI job is active. Open LM Studio on Windows and let startup finish. / 未保存のワークフローと入力を保存し、ComfyUIで他のジョブが動いていないことを確認します。WindowsでLM Studioを開き、起動完了を待ちます。
+2. In Windows PowerShell, check the CLI, server and runtime with the commands below. For a custom installation, replace the CLI path with the actual one. Select the installed GGUF runtime in LM Studio's Runtime settings if none is selected; finish downloading Qwen3.5 9B Q4_K_M. / WindowsのPowerShellで次のコマンドを実行し、CLI・サーバー・Runtimeを確認します。独自配置ではCLIを実パスへ置換します。GGUF Runtimeが未選択ならLM StudioのRuntime設定で導入済みのものを選び、Qwen3.5 9B Q4_K_Mの取得も完了させます。
+
+```powershell
+& "$env:USERPROFILE\.lmstudio\bin\lms.exe" --version
+& "$env:USERPROFILE\.lmstudio\bin\lms.exe" server status
+& "$env:USERPROFILE\.lmstudio\bin\lms.exe" runtime ls
+```
+
+3. In Developer, check that the API is running on port 1234 and is reachable from WSL at the Windows gateway address used by this workflow. A running Windows app alone does not prove API readiness. / Developer画面でAPIがポート1234で動き、このワークフローが使うWindows側ゲートウェイのアドレスへWSLから接続できることを確認します。Windowsアプリの起動だけではAPIの準備完了とは判断できません。
+4. After saving and stopping the idle ComfyUI, start it again from a fresh Ubuntu terminal using your usual launch command, then reopen the saved workflow and retry. A long-running process can retain a WSL interop socket that no longer exists; restarting the browser alone does not refresh that process environment. / 保存後、他のジョブがないComfyUIを停止し、新しいUbuntuターミナルから普段の起動コマンドで起動し直して、保存済みワークフローを開き再実行します。長時間起動したプロセスに消失したWSL連携ソケットが残る場合があり、ブラウザーだけの再読込ではプロセスの環境は更新されません。
+
+If PowerShell discovery still fails but the CLI itself runs, set its actual WSL path in the same Ubuntu shell **before starting ComfyUI**. Replace `YOUR_WINDOWS_USER`; confirm the file exists. / PowerShellによる探索だけが失敗し、CLI自体は動く場合は、**ComfyUIを起動する前の同じUbuntuシェル**で実在するCLIのWSL形式パスを指定します。`YOUR_WINDOWS_USER` を置換し、ファイルの存在を確認してください。
+
+```bash
+export YUE2_LMS_CLI="/mnt/c/Users/YOUR_WINDOWS_USER/.lmstudio/bin/lms.exe"
+"$YUE2_LMS_CLI" --version
+```
+
+This bypasses CLI discovery; it does not fix a stopped API, wrong address/port, missing runtime or missing model. / これはCLI探索の迂回であり、API停止、接続先・ポートの誤り、Runtime・モデル不足を直す設定ではありません。
+
+v1.6.2 checks an available CLI before PowerShell discovery, refreshes a missing WSL interop socket for child processes, and reports actionable CLI failures. Startup regression tests passed; the same failed input completed through the normal workflow and saved 144.7-second audio plus MIDI. The initial PowerShell failure was not reproduced, and manual restart alone was not verified. / v1.6.2では利用可能なCLIをPowerShell探索より先に確認し、子プロセスの欠落したWSL連携ソケットを補正して、CLI失敗を対処可能なメッセージで表示します。起動回帰テストが合格し、同じ失敗入力が通常経路から完走して144.7秒の音声とMIDIを保存しました。最初のPowerShell失敗は再現できず、手動再起動だけの効果は未確認です。
+
+References / 参照: [LM Studio CLI](https://lmstudio.ai/docs/cli), [API server](https://lmstudio.ai/docs/developer/core/server), [Runtime selection](https://lmstudio.ai/docs/cli/runtime/runtime), [WSL interop](https://wsl.dev/technical-documentation/interop/).
+
 ## Version control and rebuilding / バージョン管理と再構築
 
-[Source / ソース](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese) · [Release / 配布版](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.1)
+[Source / ソース](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese) · [Release / 配布版](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.2)
 
-Version: `v1.6.1`; tag: `v1.6.1`. / 配布版は `v1.6.1`、タグは `v1.6.1` です。
+Current source and source tag: `v1.6.2`. The named installer asset is `YuE2_Japanese_LMStudio_v1.6.2.zip`. / 現行ソースとソースタグは `v1.6.2` です。導入用の名前付きAssetは `YuE2_Japanese_LMStudio_v1.6.2.zip` です。
 
-Use the named `YuE2_Japanese_LMStudio_v1.6.1.zip` Release asset, not GitHub's automatic Source code ZIP. / GitHub自動生成のSource code ZIPではなく、Releaseの `YuE2_Japanese_LMStudio_v1.6.1.zip` を使用してください。
+Use the named v1.6.2 Release asset for installation; the exact tagged source can rebuild the same package. / 導入には名前付きv1.6.2 Release Assetを使用してください。同じ配布物をタグ付きソースから再構築できます。
 
 `VERSION` contains the distribution identifier, `CHANGELOG.md` records changes, and `.gitattributes` prevents line-ending conversion in Git. / `VERSION` に配布識別子、`CHANGELOG.md` に変更点を記録し、Gitの改行変換は `.gitattributes` で止めています。
 
 Build from the exact tagged source with these commands. / タグ付きソースから次のコマンドで構築できます。
 
 ```bash
-git clone --branch v1.6.1 https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese.git
+git clone --branch v1.6.2 https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese.git
 cd ComfyUI-YuE2-Japanese
 python3 build_package.py --output /YOUR_OUTPUT_FOLDER
 ```

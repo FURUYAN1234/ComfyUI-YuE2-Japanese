@@ -1,3 +1,9 @@
+# v1.6.2 / LM Studio startup recovery / LM Studioの起動連携を修正
+
+- Use an explicitly configured or PATH-available CLI before PowerShell discovery, repair a missing WSL interop socket only in child-process environments, and preserve valid/native environments. / 明示設定またはPATHのCLIをPowerShell探索より先に使い、子プロセスの欠落したWSL連携ソケットを補正。有効なソケットとネイティブ環境は維持。
+- Report CLI discovery and execution failures with recovery guidance, and document LM Studio CLI, API, GGUF runtime, and fresh-session checks. / CLI探索・実行の失敗を復旧案内付きで表示し、LM Studio CLI・API・GGUF Runtime・新しいセッションでの確認手順を記載。
+- Verify startup normal/error cases and the same failed input through the usual workflow to 144.7-second audio and MIDI. The original PowerShell failure was not reproduced; manual restart alone remains unverified. / 起動の正常例・異常例と、同じ失敗入力の通常経路から144.7秒の音声・MIDI出力までを確認。元のPowerShell失敗は再現できず、手動再起動だけの効果は未確認。
+
 # v1.6.1 / Multi-character sheets and MV handoff / 複数キャラシートとMV連携
 
 - Read 1–12 distinct characters from one uploaded sheet and retain stable IDs, names, appearance, roles, dialogue, actions, and relationships instead of flattening them into one singer. / 1枚のシートから1～12人を別々に読み取り、1人の歌唱者へ統合せず、ID・名前・外見・役割・セリフ・行動・関係性を保持。
