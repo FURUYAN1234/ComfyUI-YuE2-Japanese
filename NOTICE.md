@@ -1,5 +1,7 @@
 # Licenses and notices
 
+Current licenses and earlier grants remain in force; see [version/file/rights-holder scope](LICENSE_SCOPE.md) and [FURU usage guidance](FURU_TERMS.md). / 現行ライセンスと従前の許諾を維持します。[版・ファイル・権利者の範囲](LICENSE_SCOPE.md)と[FURUの利用案内](FURU_TERMS.md)を参照してください。
+
 This integration code is provided under Apache-2.0 (LICENSE). It is an independent ComfyUI bridge, not an official M-A-P or LM Studio product.
 
 - YuE2 code: https://github.com/multimodal-art-projection/YuE — Apache-2.0. Installed from pinned commit 88da114a67df892af0329472073b96a5ef700b93; not bundled here.
