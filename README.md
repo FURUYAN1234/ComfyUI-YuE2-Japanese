@@ -1,8 +1,8 @@
 # Japanese Song Creation / 日本語おまかせ作曲 — LM Studio × YuE2 / ComfyUI
 
-[![Download Japanese Song Creation / YuE2 ComfyUI workflow ZIP / 作曲ワークフローをダウンロード](docs/assets/yue2-download-banner.png)](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.2/YuE2_Japanese_LMStudio_v1.6.2.zip)
+[![Download Japanese Song Creation / YuE2 ComfyUI workflow ZIP / 作曲ワークフローをダウンロード](docs/assets/yue2-download-banner.png)](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/archive/refs/heads/main.zip)
 
-**Workflow package / ワークフロー配布ZIP:** Download and extract this package, then follow the installation instructions and model requirements in this README. / この配布ZIPをダウンロードして展開し、このREADMEの導入手順と必要なモデル・環境を確認してください。
+**Workflow package / ワークフロー配布ZIP:** Extract `ComfyUI-YuE2-Japanese-main.zip` and open `ComfyUI-YuE2-Japanese-main/`, then follow the installation instructions and model requirements in this README. / `ComfyUI-YuE2-Japanese-main.zip` を展開して `ComfyUI-YuE2-Japanese-main/` を開き、このREADMEの導入手順と必要なモデル・環境を確認してください。
 
 
 **Source code is public and software use is free. Personal, business, internal and commissioned use, and free integration/provision require no application, prior contact or permission from FURU. Third-party and API terms remain separate. / ソースコード公開・利用無料。個人利用、業務、社内利用、受託制作、無料の組み込み・無料提供には、申請・事前連絡・FURUの許可は不要です。第三者とAPIの条件は別です。**
@@ -37,11 +37,11 @@
 > [Full guidance / 利用案内全文](FURU_TERMS.md) · [Version, files and rights holders / 版・ファイル・権利者](LICENSE_SCOPE.md) · [Existing LICENSE / 既存LICENSE](LICENSE)
 
 
-[Latest published ZIP release / 取得可能な最新ZIP配布版](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.2)
+[Release notes for v1.6.2 / v1.6.2の更新履歴](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.2)
 
 Current source and installer ZIP are v1.6.2, including LM Studio startup recovery and the existing multi-character features. / 現行ソースと導入ZIPはv1.6.2です。LM Studioの起動連携修正と既存の複数キャラ機能を含みます。
 
-[Installer ZIP / 導入用ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.2/YuE2_Japanese_LMStudio_v1.6.2.zip) · [Workflow JSON / ワークフローJSON](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.2/YuE2_Japanese_LMStudio_GPU.json)
+[Installer ZIP / 導入用ZIP](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/archive/refs/heads/main.zip) · [Workflow JSON / ワークフローJSON](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/download/v1.6.2/YuE2_Japanese_LMStudio_GPU.json)
 
 Install the complete ZIP first; the JSON is also provided separately for importing after setup. / 初回はZIP一式を導入し、環境構築後の読込用にJSONも単独配布しています。
 
@@ -75,7 +75,7 @@ The schema-v2 manifest records source hashes and, when present, a strictly valid
 
 The live v1.6.1 workflow was run with a two-person sheet. It generated a 181.798667-second, 48 kHz stereo song and a schema-v2 bundle containing only the two detected people, preserving Akari's reddish-orange bob/no-glasses traits, Hikari's blonde bob/blue eyes/round glasses, and their childhood-friend relationship. / v1.6.1の通常ワークフローを2人物シートで実行し、181.798667秒・48 kHzステレオの曲とschema v2バンドルを生成しました。人物はアカリとヒカリの2人だけで、アカリの赤橙色ボブ・眼鏡なし、ヒカリの金髪ボブ・青い目・丸眼鏡、幼馴染の関係を別々に保持しました。
 
-[MiniMax H3 MV repository / MVリポジトリ](https://github.com/FURUYAN1234/comfyui-h3-workflows) · [MV Release / MV配布ZIP](https://github.com/FURUYAN1234/comfyui-h3-workflows/releases/tag/v1.2.1) · MV note guide / MVのnote解説: `https://note.com/happy_duck780/n/ne8a84cb6db37`
+[MiniMax H3 MV repository / MVリポジトリ](https://github.com/FURUYAN1234/comfyui-h3-workflows) · [H3 repository ZIP / H3リポジトリのZIP](https://github.com/FURUYAN1234/comfyui-h3-workflows/archive/refs/heads/main.zip) · MV note guide / MVのnote解説: `https://note.com/happy_duck780/n/ne8a84cb6db37`
 
 ## v1.5.4 / Image-text lyric recovery / 画像文字混入時の歌詞復旧
 
@@ -233,13 +233,13 @@ YuE2 dependencies go into a separate venv, so do not add them to ComfyUI's requi
 
 ## 3. Extract and install the package / 配布ZIPを展開して導入
 
-Download the named ZIP asset from the Release linked above and extract it into a WSL-accessible working folder such as `~/Downloads/yue2-packages/`. / 冒頭のReleaseから名前付きZIPを取得し、`~/Downloads/yue2-packages/` などUbuntuから使える作業フォルダーへ展開してください。
+Download `ComfyUI-YuE2-Japanese-main.zip` and extract it into a WSL-accessible working folder such as `~/Downloads/yue2-packages/`. For a separately built package containing `SHA256SUMS.json`, run `python3 verify_package.py` in that package before installation. / `ComfyUI-YuE2-Japanese-main.zip` を取得し、Ubuntuから使える作業フォルダー（例 `~/Downloads/yue2-packages/`）へ展開します。別途ビルドしたパッケージに `SHA256SUMS.json` がある場合は、導入前に展開先で `python3 verify_package.py` を実行します。
 
 Replace `YOUR_WINDOWS_USER` with your Windows username and use the actual downloaded ZIP filename. / `YOUR_WINDOWS_USER` はWindowsのユーザー名へ置き換え、取得した実際のZIP名を指定してください。
 
 ```bash
 mkdir -p ~/Downloads/yue2-packages
-unzip /mnt/c/Users/YOUR_WINDOWS_USER/Downloads/YuE2_Japanese_LMStudio_v1.6.2.zip -d ~/Downloads/yue2-packages
+unzip /mnt/c/Users/YOUR_WINDOWS_USER/Downloads/ComfyUI-YuE2-Japanese-main.zip -d ~/Downloads/yue2-packages
 ```
 
 Enter the extracted folder containing `README.md` and `install.py`. / `README.md` と `install.py` が見える展開先フォルダーへ移動してください。
@@ -247,8 +247,7 @@ Enter the extracted folder containing `README.md` and `install.py`. / `README.md
 Save unsaved browser workflows and let the ComfyUI queue finish before installation. / 導入前にブラウザーで編集中のワークフローを保存し、ComfyUIの実行キューが空になるまで待ってください。
 
 ```bash
-cd ~/Downloads/yue2-packages/YuE2_Japanese_LMStudio_v1.6.2
-python3 verify_package.py
+cd ~/Downloads/yue2-packages/ComfyUI-YuE2-Japanese-main
 python3 install.py --comfyui ~/ComfyUI
 ```
 
@@ -336,7 +335,7 @@ Progress and errors appear on the button, and incomplete `.part` files are never
 These Ubuntu commands run the same download and verification process. / Ubuntuから次のコマンドでも同じ取得・検査処理を実行できます。
 
 ```bash
-cd ~/Downloads/yue2-packages/YuE2_Japanese_LMStudio_v1.6.2
+cd ~/Downloads/yue2-packages/ComfyUI-YuE2-Japanese-main
 python3 download_models.py --comfyui ~/ComfyUI
 python3 download_models.py --comfyui ~/ComfyUI --check-only
 ```
@@ -577,9 +576,9 @@ References / 参照: [LM Studio CLI](https://lmstudio.ai/docs/cli), [API server]
 
 ## Version control and rebuilding / バージョン管理と再構築
 
-[Source / ソース](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese) · [Release / 配布版](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.2)
+[Source / ソース](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese) · [Release notes / 更新履歴](https://github.com/FURUYAN1234/ComfyUI-YuE2-Japanese/releases/tag/v1.6.2)
 
-Current source and source tag: `v1.6.2`. The named installer asset is `YuE2_Japanese_LMStudio_v1.6.2.zip`. / 現行ソースとソースタグは `v1.6.2` です。導入用の名前付きAssetは `YuE2_Japanese_LMStudio_v1.6.2.zip` です。
+Current source and source tag: `v1.6.2`. The named installer asset is `ComfyUI-YuE2-Japanese-main.zip`. / 現行ソースとソースタグは `v1.6.2` です。導入用の名前付きAssetは `ComfyUI-YuE2-Japanese-main.zip` です。
 
 Use the named v1.6.2 Release asset for installation; the exact tagged source can rebuild the same package. / 導入には名前付きv1.6.2 Release Assetを使用してください。同じ配布物をタグ付きソースから再構築できます。
 
